@@ -24,6 +24,7 @@ export interface CommandUiAction {
   filter?: RecordStatus | 'all';
   focusRecordId?: string;
   openHelp?: boolean;
+  openRates?: boolean;
 }
 
 export interface CommandOutcome extends CommandResult {
@@ -97,8 +98,16 @@ export function runCommand(raw: string): CommandOutcome {
     return { ok: true, message: `Undone — ${action.description}.` };
   }
 
+  /* freight rates section */
+  if (/^(rates?|prices?|quotations?|freight rates?)$/.test(cmd)) {
+    return { ok: true, message: 'Opening freight rates.', ui: { openRates: true } };
+  }
+
   /* show records */
   if (/^(show|list|open)\b/.test(cmd) || /records?\b/.test(cmd) || /dashboard\b/.test(cmd)) {
+    if (/\b(rates?|prices?|quotations?)\b/.test(cmd)) {
+      return { ok: true, message: 'Opening freight rates.', ui: { openRates: true } };
+    }
     if (/pending/.test(cmd)) {
       return { ok: true, message: 'Opening records — pending review.', ui: { openRecords: true, filter: 'pending' } };
     }

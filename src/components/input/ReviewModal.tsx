@@ -18,7 +18,7 @@
 
 import { useMemo, useState } from 'react';
 import type { IntelligenceRecord, IntelCategory, GazetteerEntry } from '../../types';
-import { CATEGORY_LABEL, VERIFICATION_LABEL } from '../../types';
+import { CATEGORY_LABEL, RATE_PROVIDER_LABEL, RATE_PROVIDER_TYPES, VERIFICATION_LABEL } from '../../types';
 import { missingCriticalFields } from '../../services/validation';
 import { store } from '../../services/store';
 import { findGazetteer } from '../../data/gazetteer';
@@ -396,8 +396,17 @@ function EditForm({
       {(record.category === 'rates_transit' || record.category === 'carrier_insight') && (
         <>
           <div className="field">
-            <label>Carrier</label>
+            <label>Carrier / provider</label>
             <input value={p.carrier ?? ''} onChange={(e) => setPayload({ carrier: e.target.value || undefined })} />
+          </div>
+          <div className="field">
+            <label>Provider type</label>
+            <select value={p.provider_type ?? ''} onChange={(e) => setPayload({ provider_type: (e.target.value || undefined) as any })}>
+              <option value="">Not stated</option>
+              {RATE_PROVIDER_TYPES.map((t) => (
+                <option key={t} value={t}>{RATE_PROVIDER_LABEL[t]}</option>
+              ))}
+            </select>
           </div>
           <div className="field">
             <label>Rate</label>
@@ -406,6 +415,10 @@ function EditForm({
           <div className="field">
             <label>Transit time</label>
             <input value={p.transit_time ?? ''} onChange={(e) => setPayload({ transit_time: e.target.value || undefined })} />
+          </div>
+          <div className="field wide">
+            <label>Route / lane</label>
+            <input value={p.route ?? ''} onChange={(e) => setPayload({ route: e.target.value || undefined })} />
           </div>
           <div className="field wide">
             <label>Scope note (preserved context)</label>

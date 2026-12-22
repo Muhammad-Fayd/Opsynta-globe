@@ -136,6 +136,7 @@ export interface ShipmentPayload {
   equipment_type?: string; // e.g. "40' Reefer"
   quantity?: number;
   weight?: string;         // as provided, e.g. "18,500 kg"
+  incoterm?: string;       // e.g. "FOB", "CPT (provisional)"
   status?: string;         // In Transit, Arrived, ...
   etd?: string;             // ISO date
   eta?: string;
@@ -158,8 +159,36 @@ export interface EventPayload {
   expiry_date?: string;
 }
 
+/** Who supplied a freight rate (only when the source actually says so). */
+export type RateProviderType =
+  | 'shipping_line'
+  | 'airline'
+  | 'agent'
+  | 'freight_forwarder'
+  | 'customer_source'
+  | 'other';
+
+export const RATE_PROVIDER_TYPES: RateProviderType[] = [
+  'shipping_line',
+  'airline',
+  'agent',
+  'freight_forwarder',
+  'customer_source',
+  'other',
+];
+
+export const RATE_PROVIDER_LABEL: Record<RateProviderType, string> = {
+  shipping_line: 'Shipping line',
+  airline: 'Airline',
+  agent: 'Agent',
+  freight_forwarder: 'Freight forwarder',
+  customer_source: 'Customer / source',
+  other: 'Other provider',
+};
+
 export interface RatesPayload {
   carrier?: string;
+  provider_type?: RateProviderType; // who quoted the rate, when stated
   rate?: string;            // "USD 1,250 / 40ft"
   transit_time?: string;
   route?: string;            // "China (Shanghai) → East Mediterranean"

@@ -182,6 +182,17 @@ export function extractStatus(text: string): string | undefined {
   return undefined;
 }
 
+/* ------------------------------ incoterm ----------------------------------- */
+
+const INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'];
+
+export function extractIncoterm(text: string): string | undefined {
+  const m = new RegExp(`\\b(${INCOTERMS.join('|')})\\b(?:\\s*\\(([^)]{1,40})\\))?`, 'i').exec(text);
+  if (!m) return undefined;
+  const base = m[1].toUpperCase();
+  return m[2] ? `${base} (${m[2].trim()})` : base;
+}
+
 /* ---------------------------- commodity ------------------------------------ */
 
 export function extractCommodity(text: string): string | undefined {

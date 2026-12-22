@@ -63,6 +63,7 @@ export const GAZETTEER: GazetteerEntry[] = [
   { id: 'JPYOK', name: 'Yokohama', kind: 'port', country: 'JP', code: 'JPYOK', latitude: 35.44, longitude: 139.64 },
   { id: 'JPNGO', name: 'Nagoya', kind: 'port', country: 'JP', code: 'JPNGO', latitude: 35.18, longitude: 136.94 },
   { id: 'JPKOB', name: 'Kobe / Osaka', aliases: ['kobe', 'osaka', 'sakai'], kind: 'port', country: 'JP', code: 'JPKOB', latitude: 34.66, longitude: 135.2 },
+  { id: 'JP-YOSHIKAWA', name: 'Yoshikawa (Saitama)', aliases: ['yoshikawa', 'yoshikawa-shi'], kind: 'city', country: 'JP', latitude: 35.895, longitude: 139.856 },
   { id: 'VNSGN', name: 'Ho Chi Minh City', aliases: ['saigon', 'cat lai'], kind: 'port', country: 'VN', code: 'VNSGN', latitude: 10.76, longitude: 106.66 },
   { id: 'VNHPH', name: 'Haiphong', aliases: ['hai phong'], kind: 'port', country: 'VN', code: 'VNHPH', latitude: 20.85, longitude: 106.68 },
   { id: 'THLCH', name: 'Laem Chabang (Bangkok)', aliases: ['bangkok', 'laem chabang', 'bangkok port'], kind: 'port', country: 'TH', code: 'THLCH', latitude: 13.08, longitude: 100.89 },
@@ -119,6 +120,7 @@ export const GAZETTEER: GazetteerEntry[] = [
   { id: 'USLAX', name: 'Los Angeles', aliases: ['la port'], kind: 'port', country: 'US', code: 'USLAX', latitude: 33.74, longitude: -118.27 },
   { id: 'USLGB', name: 'Long Beach', kind: 'port', country: 'US', code: 'USLGB', latitude: 33.77, longitude: -118.19 },
   { id: 'USOAK', name: 'Oakland', kind: 'port', country: 'US', code: 'USOAK', latitude: 37.8, longitude: -122.28 },
+  { id: 'US-LOGAN', name: 'Logan, Utah', aliases: ['logan', 'logan utah'], kind: 'city', country: 'US', latitude: 41.737, longitude: -111.834 },
   { id: 'USSEA', name: 'Seattle', aliases: ['tacoma', 'seattle-tacoma'], kind: 'port', country: 'US', code: 'USSEA', latitude: 47.26, longitude: -122.36 },
   { id: 'MXZLO', name: 'Manzanillo (MX)', aliases: ['manzanillo mexico'], kind: 'port', country: 'MX', code: 'MXZLO', latitude: 19.05, longitude: -104.32 },
   { id: 'MXLZC', name: 'Lazaro Cardenas', kind: 'port', country: 'MX', code: 'MXLZC', latitude: 17.94, longitude: -102.16 },
@@ -185,6 +187,7 @@ export const GAZETTEER: GazetteerEntry[] = [
   { id: 'AIR-JFK', name: 'New York JFK', aliases: ['jfk', 'new york airport'], kind: 'hub', country: 'US', latitude: 40.64, longitude: -73.78 },
   { id: 'AIR-ORD', name: 'Chicago OHare', aliases: ["o'hare", 'chicago airport', 'ord'], kind: 'hub', country: 'US', latitude: 41.97, longitude: -87.9 },
   { id: 'AIR-LUX', name: 'Luxembourg Airport', aliases: ['lux airport'], kind: 'hub', country: 'LU', latitude: 49.63, longitude: 6.21 },
+  { id: 'AIR-DSS', name: 'Dakar Blaise Diagne International Airport', aliases: ['dakar airport', 'blaise diagne', 'dss'], kind: 'hub', country: 'SN', latitude: 14.67, longitude: -17.07 },
 ];
 
 /* Country alias shortcuts used when resolving country mentions in text. */
@@ -213,6 +216,7 @@ export const COUNTRY_ALIASES: Record<string, string> = {
   argentina: 'AR',
   australia: 'AU',
   'new zealand': 'NZ',
+  senegal: 'SN',
   singapore: 'SG',
   malaysia: 'MY',
   indonesia: 'ID',

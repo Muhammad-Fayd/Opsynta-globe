@@ -35,7 +35,7 @@ import type {
   VerificationStatus,
   VerificationInfo,
 } from '../types';
-import { CATEGORY_LABEL, CONFIDENCE_LABEL, STATUS_LABEL, VERIFICATION_STATUSES } from '../types';
+import { CATEGORY_LABEL, CONFIDENCE_LABEL, RATE_PROVIDER_TYPES, STATUS_LABEL, VERIFICATION_STATUSES } from '../types';
 
 export interface ValidationIssue {
   code: string;
@@ -155,14 +155,14 @@ function checkDateField(obj: Record<string, unknown>, key: string, path: string,
 function payloadKeys(category: IntelCategory): string[] {
   switch (category) {
     case 'shipment':
-      return ['commodity', 'mode', 'pol', 'pod', 'shipping_line', 'equipment_type', 'quantity', 'weight', 'status', 'etd', 'eta'];
+      return ['commodity', 'mode', 'pol', 'pod', 'shipping_line', 'equipment_type', 'quantity', 'weight', 'incoterm', 'status', 'etd', 'eta'];
     case 'country_intel':
       return ['preferred_carriers', 'freight_insights', 'transit_time_insights', 'logistics_notes', 'registered_agents'];
     case 'maritime_event':
       return ['event_type', 'description', 'affected_area', 'event_date', 'event_status', 'expiry_date'];
     case 'rates_transit':
     case 'carrier_insight':
-      return ['carrier', 'rate', 'transit_time', 'route', 'scope_note'];
+      return ['carrier', 'provider_type', 'rate', 'transit_time', 'route', 'scope_note'];
     case 'agent_network':
       return ['company', 'contact', 'location'];
     case 'port_info':
@@ -189,6 +189,7 @@ function validatePayload(category: IntelCategory, payload: Record<string, unknow
       checkOptionalString(payload, 'shipping_line', 120, path, issues, warnings);
       checkOptionalString(payload, 'equipment_type', 120, path, issues, warnings);
       checkOptionalString(payload, 'weight', 120, path, issues, warnings);
+      checkOptionalString(payload, 'incoterm', 80, path, issues, warnings);
       checkOptionalString(payload, 'status', 120, path, issues, warnings);
       checkNumber(payload, 'quantity', path, issues, 0);
       checkDateField(payload, 'etd', path, issues);
@@ -221,6 +222,7 @@ function validatePayload(category: IntelCategory, payload: Record<string, unknow
     case 'rates_transit':
     case 'carrier_insight': {
       checkOptionalString(payload, 'carrier', 120, path, issues, warnings);
+      checkEnum(payload, 'provider_type', RATE_PROVIDER_TYPES as unknown as string[], path, issues);
       checkOptionalString(payload, 'rate', 160, path, issues, warnings);
       checkOptionalString(payload, 'transit_time', 160, path, issues, warnings);
       checkOptionalString(payload, 'route', 200, path, issues, warnings);

@@ -42,12 +42,14 @@ export function IconRail({
   soundOn,
   onToggleSound,
   onOpenRecords,
+  onOpenRates,
   onOpenInput,
   onNotify,
 }: {
   soundOn: boolean;
   onToggleSound: () => void;
   onOpenRecords: () => void;
+  onOpenRates: () => void;
   onOpenInput: () => void;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
@@ -112,6 +114,15 @@ export function IconRail({
             <path d="M21 8l-9-5-9 5 9 5 9-5z" />
             <path d="M3 8v8l9 5 9-5V8" />
             <path d="M12 13v8" />
+          </svg>
+        </RailButton>
+
+        <RailButton title="Freight rates" onClick={onOpenRates}>
+          <svg viewBox="0 0 24 24" {...stroke}>
+            <line x1="4" y1="20" x2="20" y2="20" />
+            <rect x="6" y="12" width="3" height="6" rx="0.6" />
+            <rect x="11" y="8" width="3" height="10" rx="0.6" />
+            <rect x="16" y="4" width="3" height="14" rx="0.6" />
           </svg>
         </RailButton>
 

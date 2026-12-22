@@ -35,6 +35,7 @@ import type {
   VerificationInfo,
 } from '../types';
 import { createDemoData } from '../data/demo';
+import { amTrackerRecords, amTrackerSource } from '../data/amTracker';
 import { GAZETTEER, GAZETTEER_BY_ID } from '../data/gazetteer';
 import { SCHEMA_VERSION } from '../types';
 import { migrateAppData } from './migrations';
@@ -48,6 +49,8 @@ import {
 
 const STORAGE_KEY = 'opsynta-globe-v1';
 const INVALID_BACKUP_KEY = 'opsynta-globe-v1-corrupt-backup';
+/** One-time seed marker for the AM Logistics tracker extract. */
+const AM_TRACKER_SEED_FLAG = 'opsynta-globe-seeded-am-tracker-v1';
 const UNDO_LIMIT = 8;
 /** Import files larger than this are rejected (JSON parse would be wasteful). */
 const MAX_IMPORT_CHARS = 5 * 1024 * 1024;
@@ -77,6 +80,58 @@ class OpsyntaStore {
 
   constructor() {
     this.data = this.load() ?? createDemoData();
+    this.seedAmTrackerOnce();
+  }
+
+  /**
+   * One-time merge of the AM Logistics tracker extract
+   * (src/data/amTracker.ts). Runs once per browser profile, even when a
+   * previously saved document already exists, so the tracker appears without
+   * overwriting user data. Afterwards it is ordinary user data: editable,
+   * archivable and removable via CLEAR ALL.
+   */
+  private seedAmTrackerOnce(): void {
+    let alreadySeeded = false;
+    try {
+      alreadySeeded = localStorage.getItem(AM_TRACKER_SEED_FLAG) === '1';
+    } catch {
+      /* storage unavailable - seed in memory only */
+    }
+    if (alreadySeeded) return;
+    const existingRecordIds = new Set(this.data.records.map((r) => r.record_id));
+    const additions = amTrackerRecords.filter((r) => !existingRecordIds.has(r.record_id));
+    const hasSource = this.data.sources.some((s) => s.source_id === amTrackerSource.source_id);
+    if (additions.length === 0 && hasSource) {
+      this.markAmTrackerSeeded();
+      return;
+    }
+    const next: AppData = {
+      ...this.data,
+      version: SCHEMA_VERSION,
+      schema_version: SCHEMA_VERSION,
+      records: [...this.data.records, ...additions],
+      sources: hasSource ? this.data.sources : [...this.data.sources, amTrackerSource],
+      savedAt: new Date().toISOString(),
+    };
+    const val = validateAppData(next, this.locationIdSetOf(next.customLocations));
+    if (!val.ok) {
+      console.warn(
+        '[opsynta] AM tracker seed failed validation:',
+        val.errors.slice(0, 3).map((e) => `${e.path}: ${e.message}`).join(' | ')
+      );
+      return;
+    }
+    this.data = next;
+    this.persist();
+    this.markAmTrackerSeeded();
+  }
+
+  private markAmTrackerSeeded(): void {
+    try {
+      localStorage.setItem(AM_TRACKER_SEED_FLAG, '1');
+    } catch {
+      /* ignore - best effort marker */
+    }
   }
 
   /* ------------------------------ persistence ---------------------------- */
@@ -447,6 +502,8 @@ class OpsyntaStore {
   resetAll(): void {
     const next = emptyDoc();
     this.data = next;
+    // Do not silently re-seed the bundled tracker after an explicit clear-all.
+    this.markAmTrackerSeeded();
     this.clearUndo();
     this.emit();
   }

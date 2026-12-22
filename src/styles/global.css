@@ -1663,6 +1663,165 @@ input, textarea, select { font-family: inherit; }
 .record-actions .btn { padding: 6px 11px; font-size: 9px; }
 .records-foot { padding: 11px 18px 15px; border-top: 1px solid var(--hairline); display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* ------------------------------ freight rates ------------------------------ */
+
+.rates-modal { width: min(980px, calc(100vw - 32px)); max-height: min(88vh, 820px); }
+
+.rates-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+.rates-search {
+  flex: 1;
+  min-width: 180px;
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+}
+.rates-search:focus { border-color: var(--primary); }
+.rates-select {
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--text);
+  outline: none;
+}
+.rates-select:focus { border-color: var(--primary); }
+.rates-select option { background: var(--panel); color: var(--text); }
+.rates-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.rates-toggle input { accent-color: var(--primary); }
+
+.rates-body { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+
+.rates-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.rates-stat {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(18, 30, 46, 0.55);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.rates-stat span { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+.rates-stat b { font-size: 15px; font-weight: 500; color: #fff; overflow-wrap: anywhere; }
+.rates-stat small { font-size: 10.5px; color: var(--text-dim); font-weight: 400; }
+
+.rates-section { display: flex; flex-direction: column; gap: 8px; }
+.rates-section .mini-title { margin: 0; }
+
+.rates-table-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); overflow: auto; }
+.rates-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.rates-table th {
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 500;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+.rates-table td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); color: var(--text-soft); vertical-align: top; }
+.rates-table tr:last-child td { border-bottom: none; }
+.rates-table tr.is-top td { background: rgba(147, 220, 115, 0.05); }
+.rates-provider-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rates-provider-name b { color: #fff; font-weight: 500; }
+.rates-muted { color: var(--text-faint); }
+.rates-lane-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+.rate-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.rate-tag-good { border-color: rgba(147, 220, 115, 0.4); color: #cdf0bb; background: rgba(147, 220, 115, 0.08); }
+
+.rates-groups { display: flex; flex-direction: column; gap: 10px; }
+.rate-group {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(18, 30, 46, 0.5);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rate-group.comparable { border-color: rgba(61, 92, 254, 0.4); }
+
+.rate-group-head { display: flex; flex-direction: column; gap: 5px; }
+.rate-lane { font-size: 12.5px; font-weight: 500; color: #fff; line-height: 1.35; overflow-wrap: anywhere; }
+.rate-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.rate-rows { display: flex; flex-direction: column; }
+.rate-line { border-top: 1px dashed rgba(255, 255, 255, 0.08); padding: 7px 0 6px; }
+.rate-line:first-child { border-top: none; padding-top: 2px; }
+.rate-row { display: grid; grid-template-columns: minmax(0, 1.5fr) auto auto; gap: 10px; align-items: center; }
+.rate-provider { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rate-provider b { font-size: 12px; font-weight: 500; color: #eef1f7; overflow-wrap: anywhere; }
+.rate-type { font-size: 9.5px; color: var(--text-faint); }
+.rate-amount { font-size: 12px; font-weight: 500; color: #fff; white-space: nowrap; }
+.rate-flags { display: flex; justify-content: flex-end; }
+
+.rate-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 7px;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.rb-best { color: #cdf0bb; border-color: rgba(147, 220, 115, 0.45); background: rgba(147, 220, 115, 0.1); }
+.rb-competitive { color: #b9c5ff; border-color: rgba(61, 92, 254, 0.5); background: rgba(61, 92, 254, 0.12); }
+.rb-higher { color: #ffdca6; border-color: rgba(255, 176, 51, 0.45); background: rgba(255, 176, 51, 0.09); }
+.rb-expensive { color: #ffc4bd; border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.08); }
+.rb-neutral { color: var(--text-dim); border-color: var(--line); background: rgba(255, 255, 255, 0.03); }
+
+.rate-line-note { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 9.5px; color: var(--text-faint); margin-top: 3px; line-height: 1.45; }
+.rate-raw { color: var(--text-dim); overflow-wrap: anywhere; }
+
+.rates-empty { padding: 26px 10px; text-align: center; color: var(--text-dim); font-size: 12px; line-height: 1.55; }
+.rates-foot-note { font-size: 10px; color: var(--text-faint); line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .rates-modal { width: calc(100vw - 16px); }
+  .rates-toolbar, .rates-body, .rates-modal .modal-head, .rates-modal .modal-foot { padding-left: 12px; padding-right: 12px; }
+  .rate-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rate-amount { grid-column: 1; grid-row: 2; }
+  .rate-flags { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+
 /* ------------------------------ toasts ------------------------------------ */
 
 .toast-wrap {

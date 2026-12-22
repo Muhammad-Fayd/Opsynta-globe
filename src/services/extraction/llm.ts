@@ -29,7 +29,7 @@ import type {
   SourceRecord,
   TransportMode,
 } from '../../types';
-import { CATEGORY_LABEL } from '../../types';
+import { CATEGORY_LABEL, RATE_PROVIDER_TYPES } from '../../types';
 import { findGazetteer } from '../../data/gazetteer';
 import { createSourceRecord, extractCandidates, uid, type SourceMeta } from './pipeline';
 
@@ -239,6 +239,7 @@ function normalizePayload(category: IntelCategory, rawPayload: unknown, missing:
         equipment_type: asString(p.equipment_type, 60),
         quantity: asNumber(p.quantity),
         weight: asString(p.weight, 60),
+        incoterm: asString(p.incoterm, 40),
         status: asString(p.status, 60),
         etd: asDate(p.etd),
         eta: asDate(p.eta),
@@ -273,6 +274,7 @@ function normalizePayload(category: IntelCategory, rawPayload: unknown, missing:
     case 'carrier_insight': {
       const payload: RatesPayload = clean({
         carrier: asString(p.carrier, 80),
+        provider_type: asEnum(p.provider_type, RATE_PROVIDER_TYPES),
         rate: asString(p.rate, 120),
         transit_time: asString(p.transit_time, 120),
         route: asString(p.route, 160),

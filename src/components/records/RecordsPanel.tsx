@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { IntelligenceRecord, RecordStatus } from '../../types';
-import { CATEGORY_LABEL, STATUS_LABEL, VERIFICATION_LABEL } from '../../types';
+import { CATEGORY_LABEL, RATE_PROVIDER_LABEL, STATUS_LABEL, VERIFICATION_LABEL } from '../../types';
 import { missingCriticalFields } from '../../services/validation';
 import { store } from '../../services/store';
 import { useAppData } from '../../hooks/useStore';
@@ -192,6 +192,12 @@ function RecordCard({
       {expanded && (
         <div className="record-detail">
           <ul className="kv-list">
+            {r.related_company && (
+              <li>
+                <span>Customer / Company</span>
+                <b>{r.related_company}</b>
+              </li>
+            )}
             {p.commodity && (
               <li>
                 <span>Commodity</span>
@@ -235,6 +241,12 @@ function RecordCard({
               <li>
                 <span>Weight</span>
                 <b>{p.weight}</b>
+              </li>
+            )}
+            {p.incoterm && (
+              <li>
+                <span>Incoterm</span>
+                <b>{p.incoterm}</b>
               </li>
             )}
             {p.status && (
@@ -283,6 +295,48 @@ function RecordCard({
               <li>
                 <span>Route</span>
                 <b>{p.route}</b>
+              </li>
+            )}
+            {p.carrier && (
+              <li>
+                <span>Carrier</span>
+                <b>{p.carrier}</b>
+              </li>
+            )}
+            {p.provider_type && (
+              <li>
+                <span>Provider type</span>
+                <b>{RATE_PROVIDER_LABEL[p.provider_type as keyof typeof RATE_PROVIDER_LABEL] ?? p.provider_type}</b>
+              </li>
+            )}
+            {p.company && (
+              <li>
+                <span>Company</span>
+                <b>{p.company}</b>
+              </li>
+            )}
+            {p.contact && (
+              <li>
+                <span>Contact</span>
+                <b>{p.contact}</b>
+              </li>
+            )}
+            {p.location && (
+              <li>
+                <span>Location</span>
+                <b>{p.location}</b>
+              </li>
+            )}
+            {p.scope_note && (
+              <li className="kv-wide">
+                <span>Scope note</span>
+                <b>{p.scope_note}</b>
+              </li>
+            )}
+            {p.logistics_notes && (
+              <li className="kv-wide">
+                <span>Logistics notes</span>
+                <b>{p.logistics_notes}</b>
               </li>
             )}
             {p.note && (
@@ -474,6 +528,10 @@ function RecordEditor({ record, onPatch }: { record: IntelligenceRecord; onPatch
           <div className="field">
             <label>Shipping line</label>
             <input defaultValue={p.shipping_line ?? ''} onBlur={(e) => setPayload({ shipping_line: e.target.value || undefined })} />
+          </div>
+          <div className="field">
+            <label>Incoterm</label>
+            <input defaultValue={p.incoterm ?? ''} placeholder="e.g. FOB, CPT" onBlur={(e) => setPayload({ incoterm: e.target.value || undefined })} />
           </div>
           <div className="field">
             <label>ETA</label>
