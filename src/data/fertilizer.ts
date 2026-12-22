@@ -14,10 +14,21 @@
  * cited in the brief - they were not re-fetched or audited by this app.
  */
 
-export type FertClass = 'A/B' | 'B' | 'C' | 'D';
+import {
+  FERTILIZER_DB_SHORTLIST,
+  FERTILIZER_IMPORTERS,
+  IMPORTERS_DB_META,
+  type FertilizerImporter,
+} from './fertilizerImporters';
+
+export { FERTILIZER_DB_SHORTLIST, IMPORTERS_DB_META };
+export type { FertilizerImporter };
+
+export type FertClass = 'A' | 'A/B' | 'B' | 'C' | 'D';
 export type FertBucket = 'importer_verified' | 'importer_potential' | 'local_supply';
 
 export const FERT_CLASS_LABEL: Record<FertClass, string> = {
+  A: 'A · Confirmed importer',
   'A/B': 'A/B · Trade lead',
   B: 'B · Verified sourcing',
   C: 'C · Potential importer',
@@ -25,11 +36,14 @@ export const FERT_CLASS_LABEL: Record<FertClass, string> = {
 };
 
 export const FERT_CLASS_DESC: Record<FertClass, string> = {
+  A: 'Confirmed direct importer: a customs or MOA registration record establishes company + product + foreign origin.',
   'A/B': 'Active trade lead with a documented procurement inquiry - no B/L confirmation.',
-  B: 'Documented international sourcing or imported raw materials.',
+  B: 'Documented international sourcing or imported raw materials - no shipment record public.',
   C: 'Registered importer / buyer profile - volumes not publicly verified.',
   D: 'Local manufacturer or exporter - low priority for import freight.',
 };
+
+export const FERT_CLASS_ORDER: FertClass[] = ['A', 'A/B', 'B', 'C', 'D'];
 
 export interface FertilizerCompany {
   id: string;
@@ -44,6 +58,21 @@ export interface FertilizerCompany {
   evidence: string;
   /** What is NOT publicly verified - kept from the brief. */
   gap?: string;
+  /* --- optional fields from the MOA importer database (2024–2026) --- */
+  nameAr?: string;
+  website?: string;
+  email?: string;
+  phone?: string;
+  linkedin?: string;
+  /** Country of origin evidenced in the source. */
+  origin?: string;
+  supplier?: string;
+  port?: string;
+  evidenceDate?: string;
+  evidenceType?: string;
+  notes?: string;
+  /** Which supplied dataset this entry comes from. */
+  dataset?: 'am_brief' | 'moa_db' | 'both';
 }
 
 export const FERT_BUCKETS: { id: FertBucket; label: string; description: string }[] = [
@@ -877,18 +906,124 @@ export const FERTILIZER_SOURCES: FertSource[] = [
 ];
 
 /* ----------------------------------------------------------------------------
+ * MOA importer database (2024–2026) merged with the AM brief
+ * -------------------------------------------------------------------------- */
+
+export function bucketForClass(c: FertClass): FertBucket {
+  if (c === 'D') return 'local_supply';
+  if (c === 'C') return 'importer_potential';
+  return 'importer_verified';
+}
+
+function normalizeCompanyName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Importer rows that are the same entity as a curated AM-brief entry. */
+const IMPORTER_MERGE_RULES: { prefix: string; companyId: string }[] = [
+  { prefix: 'evergrow for specialty fertilizers', companyId: 'evergrow' },
+  { prefix: 'abu qir fertilizers', companyId: 'abu-qir' },
+  { prefix: 'misr fertilizer production', companyId: 'mopco' },
+  { prefix: 'egyptian chemical industries', companyId: 'kima' },
+];
+
+function strongestClass(a: FertClass, b: FertClass): FertClass {
+  return FERT_CLASS_ORDER.indexOf(a) <= FERT_CLASS_ORDER.indexOf(b) ? a : b;
+}
+
+function importerToCompany(i: FertilizerImporter): FertilizerCompany {
+  return {
+    id: i.id,
+    name: i.name,
+    nameAr: i.nameAr,
+    location: i.location ?? 'Not stated',
+    category: i.category ?? 'Importer / trader',
+    products: [i.products, i.grade ? `· ${i.grade}` : undefined].filter(Boolean).join(' '),
+    classification: i.importerClass,
+    bucket: bucketForClass(i.importerClass),
+    evidence: [i.evidenceType, i.evidenceDate].filter(Boolean).join(' · ') || 'MOA registration record',
+    gap: i.notes,
+    website: i.website,
+    email: i.email,
+    phone: i.phone,
+    linkedin: i.linkedin,
+    origin: i.origin,
+    supplier: i.supplier,
+    port: i.port,
+    evidenceDate: i.evidenceDate,
+    evidenceType: i.evidenceType,
+    notes: i.notes,
+    dataset: 'moa_db',
+  };
+}
+
+function mergeImporterInto(target: FertilizerCompany, i: FertilizerImporter): void {
+  target.classification = strongestClass(target.classification, i.importerClass);
+  target.bucket = bucketForClass(target.classification);
+  target.nameAr ??= i.nameAr;
+  target.website ??= i.website;
+  target.email ??= i.email;
+  target.phone ??= i.phone;
+  target.linkedin ??= i.linkedin;
+  target.origin ??= i.origin;
+  target.supplier ??= i.supplier;
+  target.port ??= i.port;
+  target.evidenceDate ??= i.evidenceDate;
+  target.evidenceType ??= i.evidenceType;
+  target.notes = [target.notes, i.notes].filter(Boolean).join(' ');
+  target.dataset = 'both';
+}
+
+/**
+ * One deduplicated directory: the AM-brief companies plus the MOA importer
+ * database rows, with overlapping entities merged exactly once.
+ */
+export const ALL_FERTILIZER_COMPANIES: FertilizerCompany[] = (() => {
+  const out: FertilizerCompany[] = FERTILIZER_COMPANIES.map((c) => ({ ...c, dataset: 'am_brief' as const }));
+  const byId = new Map(out.map((c) => [c.id, c]));
+  for (const imp of FERTILIZER_IMPORTERS) {
+    const norm = normalizeCompanyName(imp.name);
+    const rule = IMPORTER_MERGE_RULES.find((r) => norm.startsWith(r.prefix));
+    const target = rule ? byId.get(rule.companyId) : undefined;
+    if (target) {
+      mergeImporterInto(target, imp);
+      continue;
+    }
+    out.push(importerToCompany(imp));
+  }
+  return out;
+})();
+
+/** Counts behind the deduplicated directory (shown in the panel). */
+export const FERTILIZER_DB_MERGE = {
+  importerRows: FERTILIZER_IMPORTERS.length,
+  briefCompanies: FERTILIZER_COMPANIES.length,
+  mergedDuplicates: FERTILIZER_COMPANIES.length + FERTILIZER_IMPORTERS.length - ALL_FERTILIZER_COMPANIES.length,
+  total: ALL_FERTILIZER_COMPANIES.length,
+};
+
+/* ----------------------------------------------------------------------------
  * Derived helpers
  * -------------------------------------------------------------------------- */
 
-export function fertilizerCompaniesByBucket(list: FertilizerCompany[] = FERTILIZER_COMPANIES) {
+export function fertilizerCompaniesByBucket(list: FertilizerCompany[] = ALL_FERTILIZER_COMPANIES) {
   return FERT_BUCKETS.map((bucket) => ({
     bucket,
     companies: list
       .filter((c) => c.bucket === bucket.id)
-      .sort((a, b) => (a.priorityTier ?? 9) - (b.priorityTier ?? 9) || a.name.localeCompare(b.name)),
+      .sort(
+        (a, b) =>
+          (a.priorityTier ?? 9) - (b.priorityTier ?? 9) ||
+          FERT_CLASS_ORDER.indexOf(a.classification) - FERT_CLASS_ORDER.indexOf(b.classification) ||
+          a.name.localeCompare(b.name)
+      ),
   })).filter((g) => g.companies.length > 0);
 }
 
-export function importFocusedCount(list: FertilizerCompany[] = FERTILIZER_COMPANIES): number {
+export function importFocusedCount(list: FertilizerCompany[] = ALL_FERTILIZER_COMPANIES): number {
   return list.filter((c) => c.bucket !== 'local_supply').length;
 }

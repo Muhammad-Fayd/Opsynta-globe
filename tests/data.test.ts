@@ -6,6 +6,7 @@ import { store } from '../src/services/store';
 import { buildProviderStats, buildRateGroups, collectRateQuotes, formatAmount } from '../src/services/rates';
 import { COMPANIES, COMPANY_CATEGORIES, companiesByCategory, fitBand, topProspect } from '../src/data/companies';
 import {
+  ALL_FERTILIZER_COMPANIES,
   FERTILIZER_AM_PRIORITIES,
   FERTILIZER_BENCH_GENERAL_REFS,
   FERTILIZER_BENCH_QUOTES,
@@ -14,6 +15,8 @@ import {
   FERTILIZER_CARRIER_WARNING,
   FERTILIZER_COMPANIES,
   FERTILIZER_CONTEXT,
+  FERTILIZER_DB_MERGE,
+  FERTILIZER_DB_SHORTLIST,
   FERTILIZER_FREIGHT_ANALYSIS,
   FERTILIZER_FREIGHT_AS_OF,
   FERTILIZER_FREIGHT_BASIS,
@@ -239,7 +242,7 @@ check(
     FERTILIZER_COMPANIES.filter((c) => c.classification === 'C').length === 10 &&
     FERTILIZER_COMPANIES.filter((c) => c.classification === 'D').length === 6
 );
-check('15 fertilizer companies are import-focused', importFocusedCount() === 15);
+check('15 fertilizer companies are import-focused', importFocusedCount(FERTILIZER_COMPANIES) === 15);
 check('all three fertilizer company groups are populated', fertilizerCompaniesByBucket().length === 3);
 check(
   'every fertilizer company has an evidence line',
@@ -333,6 +336,42 @@ check(
 check('workbook warnings are preserved', FERTILIZER_BENCH_WARNINGS.length === 5 && FERTILIZER_BENCH_WARNINGS.some((w) => w.includes('Bills of Lading')));
 check('workbook general references are separated', FERTILIZER_BENCH_GENERAL_REFS.length === 3);
 check('freight analysis documents the source conflicts', FERTILIZER_FREIGHT_ANALYSIS.length === 6 && FERTILIZER_FREIGHT_ANALYSIS.some((n) => n.includes('2024') && n.includes('2026')));
+
+/* ------------------- MOA importer database merge -------------------------- */
+
+check(
+  'importer database merge counts',
+  FERTILIZER_DB_MERGE.importerRows === 101 &&
+    FERTILIZER_DB_MERGE.briefCompanies === 21 &&
+    FERTILIZER_DB_MERGE.mergedDuplicates === 4 &&
+    FERTILIZER_DB_MERGE.total === 118
+);
+check('merged fertilizer directory has 118 companies', ALL_FERTILIZER_COMPANIES.length === 118);
+check('merged fertilizer directory has unique ids', new Set(ALL_FERTILIZER_COMPANIES.map((c) => c.id)).size === ALL_FERTILIZER_COMPANIES.length);
+const normCompany = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+check(
+  'merged fertilizer directory has no duplicate company names',
+  new Set(ALL_FERTILIZER_COMPANIES.map((c) => normCompany(c.name))).size === ALL_FERTILIZER_COMPANIES.length
+);
+check(
+  'overlapping entities are merged exactly once',
+  ['evergrow', 'abu-qir', 'mopco', 'kima'].every(
+    (id) => ALL_FERTILIZER_COMPANIES.filter((c) => c.id === id).length === 1
+  )
+);
+const mergedEvergrow = ALL_FERTILIZER_COMPANIES.find((c) => c.id === 'evergrow');
+check('merged Evergrow keeps AM tier and gains MOA class A', mergedEvergrow?.priorityTier === 1 && mergedEvergrow?.classification === 'A' && mergedEvergrow?.dataset === 'both');
+check(
+  'every importer row is represented once',
+  ALL_FERTILIZER_COMPANIES.filter((c) => c.dataset === 'moa_db' || c.dataset === 'both').length === 101
+);
+check('all three merged buckets are populated', fertilizerCompaniesByBucket().length === 3);
+check(
+  'importer shortlist has 25 ranked rows with 1-5 scores',
+  FERTILIZER_DB_SHORTLIST.length === 25 &&
+    new Set(FERTILIZER_DB_SHORTLIST.map((s) => s.rank)).size === 25 &&
+    FERTILIZER_DB_SHORTLIST.every((s) => Object.values(s.scores).every((n) => n >= 1 && n <= 5))
+);
 
 /* ------------------------------ migrations -------------------------------- */
 

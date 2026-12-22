@@ -9,8 +9,9 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import type { FertilizerCompany } from '../../data/fertilizer';
+import type { FertClass, FertilizerCompany } from '../../data/fertilizer';
 import {
+  ALL_FERTILIZER_COMPANIES,
   FERTILIZER_CARGO,
   FERTILIZER_CARRIER_OPTIONS,
   FERTILIZER_CARRIER_WARNING,
@@ -21,8 +22,9 @@ import {
   FERTILIZER_BENCH_SOURCE_FILE,
   FERTILIZER_BENCH_SOURCE_URL,
   FERTILIZER_BENCH_WARNINGS,
-  FERTILIZER_COMPANIES,
   FERTILIZER_CONTEXT,
+  FERTILIZER_DB_MERGE,
+  FERTILIZER_DB_SHORTLIST,
   FERTILIZER_FREIGHT_ANALYSIS,
   FERTILIZER_FREIGHT_AS_OF,
   FERTILIZER_FREIGHT_BASIS,
@@ -39,7 +41,9 @@ import {
   FERTILIZER_TRANSIT_NOTE,
   FERT_CLASS_DESC,
   FERT_CLASS_LABEL,
+  FERT_CLASS_ORDER,
   FERT_BUCKETS,
+  IMPORTERS_DB_META,
   benchmarkLines,
   benchmarkRoutes,
   fertilizerCompaniesByBucket,
@@ -71,6 +75,9 @@ function FertCompanyCard({ company }: { company: FertilizerCompany }) {
         {company.priorityTier && (
           <span className="company-chip role-prospect">Priority Tier {company.priorityTier}</span>
         )}
+        {company.dataset === 'moa_db' && <span className="company-chip">MOA importer registry</span>}
+        {company.dataset === 'both' && <span className="company-chip">AM brief + MOA registry</span>}
+        {company.origin && <span className="company-chip">Origin: {company.origin}</span>}
       </div>
       {open && (
         <div className="company-detail">
@@ -85,8 +92,50 @@ function FertCompanyCard({ company }: { company: FertilizerCompany }) {
             </div>
             <div>
               <span>Products / role</span>
-              <b>{company.products}</b>
+              <b>{company.products || 'Not stated'}</b>
             </div>
+            {company.nameAr && (
+              <div>
+                <span>Arabic name</span>
+                <b dir="rtl">{company.nameAr}</b>
+              </div>
+            )}
+            {company.origin && (
+              <div>
+                <span>Evidenced origin</span>
+                <b>{company.origin}</b>
+              </div>
+            )}
+            {company.supplier && (
+              <div>
+                <span>Foreign supplier</span>
+                <b>{company.supplier}</b>
+              </div>
+            )}
+            {company.port && (
+              <div>
+                <span>Port of entry</span>
+                <b>{company.port}</b>
+              </div>
+            )}
+            {company.website && (
+              <div>
+                <span>Website</span>
+                <b>{company.website}</b>
+              </div>
+            )}
+            {(company.email || company.phone) && (
+              <div>
+                <span>Contact</span>
+                <b>{[company.email, company.phone].filter(Boolean).join(' · ')}</b>
+              </div>
+            )}
+            {company.linkedin && (
+              <div>
+                <span>LinkedIn</span>
+                <b>{company.linkedin}</b>
+              </div>
+            )}
           </div>
           <p className="company-evidence">
             <b>Evidence:</b> {company.evidence}
@@ -94,6 +143,11 @@ function FertCompanyCard({ company }: { company: FertilizerCompany }) {
           {company.gap && (
             <p className="company-evidence">
               <b>Data gap:</b> {company.gap}
+            </p>
+          )}
+          {company.notes && (
+            <p className="company-evidence">
+              <b>Notes:</b> {company.notes}
             </p>
           )}
           <p className="company-disclaimer">{FERT_CLASS_DESC[company.classification]}</p>
@@ -106,21 +160,23 @@ function FertCompanyCard({ company }: { company: FertilizerCompany }) {
 export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [bucket, setBucket] = useState<'all' | FertilizerCompany['bucket']>('all');
+  const [classFilter, setClassFilter] = useState<'all' | FertClass>('all');
   const [benchOpen, setBenchOpen] = useState(false);
 
   const q = query.trim().toLowerCase();
   const filtered = useMemo(
     () =>
-      FERTILIZER_COMPANIES.filter((c) => {
+      ALL_FERTILIZER_COMPANIES.filter((c) => {
         if (bucket !== 'all' && c.bucket !== bucket) return false;
+        if (classFilter !== 'all' && c.classification !== classFilter) return false;
         if (!q) return true;
-        return [c.name, c.location, c.category, c.products, c.evidence, c.gap]
+        return [c.name, c.nameAr, c.location, c.category, c.products, c.evidence, c.gap, c.origin, c.supplier, c.email, c.phone]
           .filter(Boolean)
           .join(' ')
           .toLowerCase()
           .includes(q);
       }),
-    [q, bucket]
+    [q, bucket, classFilter]
   );
   const groups = useMemo(() => fertilizerCompaniesByBucket(filtered), [filtered]);
 
@@ -128,6 +184,7 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
     if (!open) return;
     setQuery('');
     setBucket('all');
+    setClassFilter('all');
     setBenchOpen(false);
   }, [open]);
 
@@ -142,7 +199,7 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
 
   if (!open) return null;
 
-  const localCount = FERTILIZER_COMPANIES.filter((c) => c.bucket === 'local_supply').length;
+  const localCount = ALL_FERTILIZER_COMPANIES.filter((c) => c.bucket === 'local_supply').length;
   const benchRouteStats = benchmarkRoutes();
   const benchLineStats = benchmarkLines();
 
@@ -189,13 +246,26 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
               </option>
             ))}
           </select>
+          <select
+            className="rates-select"
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value as 'all' | FertClass)}
+            aria-label="Filter by evidence class"
+          >
+            <option value="all">All classes</option>
+            {FERT_CLASS_ORDER.map((c) => (
+              <option key={c} value={c}>
+                {FERT_CLASS_LABEL[c]}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="modal-body companies-body">
           <div className="companies-summary">
             <div className="rates-stat">
               <span>Companies</span>
-              <b>{FERTILIZER_COMPANIES.length}</b>
+              <b>{ALL_FERTILIZER_COMPANIES.length}</b>
             </div>
             <div className="rates-stat">
               <span>Import-focused</span>
@@ -242,6 +312,70 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* AM shortlist from the importer database */}
+          <section className="rates-section">
+            <h3 className="mini-title">AM priority shortlist · importer database</h3>
+            <div className="rates-table-wrap">
+              <table className="rates-table fert-db-shortlist">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Company</th>
+                    <th>Class</th>
+                    <th>Import · product · size · FCL · repeat</th>
+                    <th>Lane / pitch</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {FERTILIZER_DB_SHORTLIST.map((s) => (
+                    <tr key={s.rank}>
+                      <td>{s.rank}</td>
+                      <td>
+                        <b>{s.company}</b>
+                      </td>
+                      <td>
+                        <span className={`fert-class fc-${s.classification.toLowerCase()}`}>{s.classification}</span>
+                      </td>
+                      <td className="fert-score-cell">
+                        {[s.scores.imports, s.scores.relevance, s.scores.size, s.scores.fcl, s.scores.recurring].map((n, i) => (
+                          <span className="fert-score-chip" key={i}>
+                            {n}
+                          </span>
+                        ))}
+                      </td>
+                      <td>
+                        {s.pitch}
+                        {s.productTags.length > 0 && <span className="fert-tags-inline">{s.productTags.join(' · ')}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Database provenance */}
+          <section className="rates-section">
+            <h3 className="mini-title">About the importer database</h3>
+            <div className="fert-context">
+              <b>{IMPORTERS_DB_META.title}</b>
+              <p>
+                Prepared {IMPORTERS_DB_META.prepared}. {IMPORTERS_DB_META.evidenceBase}
+              </p>
+              <p>{IMPORTERS_DB_META.paywalledNote}</p>
+              <ul className="fert-reading">
+                {IMPORTERS_DB_META.caveats.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+            <p className="fert-note">
+              Merged without duplication: {FERTILIZER_DB_MERGE.importerRows} importer rows +{' '}
+              {FERTILIZER_DB_MERGE.briefCompanies} AM-brief entries − {FERTILIZER_DB_MERGE.mergedDuplicates} overlapping
+              entities = {FERTILIZER_DB_MERGE.total} unique companies.
+            </p>
           </section>
 
           {/* Company database */}
@@ -631,9 +765,10 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
 
         <div className="modal-foot">
           <span className="rates-foot-note">
-            Company classifications and gaps come from the AM research brief; trade figures are public UN Comtrade /
-            WITS / OEC / Trading Economics baselines and were not re-audited here. No B/L-level shipment counts,
-            tonnage per buyer or private buyer contacts are claimed. Confirm every lead directly before quoting.
+            Company classifications and gaps come from the AM research brief and the MOA importer database; trade
+            figures are public UN Comtrade / WITS / OEC / Trading Economics baselines and were not re-audited here. No
+            B/L-level shipment counts, tonnage per buyer or private buyer contacts are claimed. Confirm every lead
+            directly before quoting.
           </span>
         </div>
       </div>
