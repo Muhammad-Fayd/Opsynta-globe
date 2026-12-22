@@ -43,6 +43,8 @@ export function IconRail({
   onToggleSound,
   onOpenRecords,
   onOpenRates,
+  onOpenCompanies,
+  onOpenFertilizer,
   onOpenInput,
   onNotify,
 }: {
@@ -50,6 +52,8 @@ export function IconRail({
   onToggleSound: () => void;
   onOpenRecords: () => void;
   onOpenRates: () => void;
+  onOpenCompanies: () => void;
+  onOpenFertilizer: () => void;
   onOpenInput: () => void;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
@@ -123,6 +127,26 @@ export function IconRail({
             <rect x="6" y="12" width="3" height="6" rx="0.6" />
             <rect x="11" y="8" width="3" height="10" rx="0.6" />
             <rect x="16" y="4" width="3" height="14" rx="0.6" />
+          </svg>
+        </RailButton>
+
+        <RailButton title="Companies & customers" onClick={onOpenCompanies}>
+          <svg viewBox="0 0 24 24" {...stroke}>
+            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" />
+            <path d="M14 9h5a1 1 0 0 1 1 1v11" />
+            <line x1="2" y1="21" x2="22" y2="21" />
+            <line x1="7" y1="8" x2="10" y2="8" />
+            <line x1="7" y1="12" x2="10" y2="12" />
+            <line x1="7" y1="16" x2="10" y2="16" />
+            <line x1="17" y1="13" x2="18" y2="13" />
+            <line x1="17" y1="17" x2="18" y2="17" />
+          </svg>
+        </RailButton>
+
+        <RailButton title="Fertilizer imports" onClick={onOpenFertilizer}>
+          <svg viewBox="0 0 24 24" {...stroke}>
+            <path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z" />
+            <path d="M4 21c3-6 7-9 13-11" />
           </svg>
         </RailButton>
 

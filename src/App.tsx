@@ -20,6 +20,8 @@ import { CommandBar } from './components/hud/CommandBar';
 import { QuickInput } from './components/input/QuickInput';
 import { RecordsPanel } from './components/records/RecordsPanel';
 import { RatesPanel } from './components/rates/RatesPanel';
+import { CompaniesPanel } from './components/companies/CompaniesPanel';
+import { FertilizerPanel } from './components/fertilizer/FertilizerPanel';
 import { sound } from './audio/sound';
 import { store } from './services/store';
 import { useUndoStack } from './hooks/useStore';
@@ -35,6 +37,8 @@ export default function App() {
   const [mode, setMode] = useState<ViewMode>('3d');
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [ratesOpen, setRatesOpen] = useState(false);
+  const [companiesOpen, setCompaniesOpen] = useState(false);
+  const [fertilizerOpen, setFertilizerOpen] = useState(false);
   const [recordsFilter, setRecordsFilter] = useState<string>('all');
   const [focusRecordId, setFocusRecordId] = useState<string | undefined>(undefined);
   const [notices, setNotices] = useState<Notice[]>([]);
@@ -82,6 +86,14 @@ export default function App() {
     setRatesOpen(true);
   }, []);
 
+  const openCompanies = useCallback(() => {
+    setCompaniesOpen(true);
+  }, []);
+
+  const openFertilizer = useCallback(() => {
+    setFertilizerOpen(true);
+  }, []);
+
   const openRecord = useCallback((recordId: string) => {
     setRecordsFilter('all');
     setFocusRecordId(recordId);
@@ -89,9 +101,15 @@ export default function App() {
   }, []);
 
   /* command-bar UI actions */
-  const handleUiAction = useCallback((ui: { openRecords?: boolean; filter?: string; focusRecordId?: string; openRates?: boolean }) => {
+  const handleUiAction = useCallback((ui: { openRecords?: boolean; filter?: string; focusRecordId?: string; openRates?: boolean; openCompanies?: boolean; openFertilizer?: boolean }) => {
     if (ui.openRates) {
       setRatesOpen(true);
+    }
+    if (ui.openCompanies) {
+      setCompaniesOpen(true);
+    }
+    if (ui.openFertilizer) {
+      setFertilizerOpen(true);
     }
     if (ui.openRecords) {
       setRecordsFilter(ui.filter ?? 'all');
@@ -120,6 +138,8 @@ export default function App() {
         onToggleSound={toggleSound}
         onOpenRecords={openRecords}
         onOpenRates={openRates}
+        onOpenCompanies={openCompanies}
+        onOpenFertilizer={openFertilizer}
         onOpenInput={openInput}
         onNotify={notify}
       />
@@ -155,6 +175,8 @@ export default function App() {
       />
 
       <RatesPanel open={ratesOpen} onClose={() => setRatesOpen(false)} />
+      <CompaniesPanel open={companiesOpen} onClose={() => setCompaniesOpen(false)} />
+      <FertilizerPanel open={fertilizerOpen} onClose={() => setFertilizerOpen(false)} />
 
       <div className="toast-wrap">
         {notices.map((n) => (

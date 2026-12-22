@@ -4,6 +4,34 @@ import { migrateAppData } from '../src/services/migrations';
 import { validateAppData, missingCriticalFields } from '../src/services/validation';
 import { store } from '../src/services/store';
 import { buildProviderStats, buildRateGroups, collectRateQuotes, formatAmount } from '../src/services/rates';
+import { COMPANIES, COMPANY_CATEGORIES, companiesByCategory, fitBand, topProspect } from '../src/data/companies';
+import {
+  FERTILIZER_AM_PRIORITIES,
+  FERTILIZER_BENCH_GENERAL_REFS,
+  FERTILIZER_BENCH_QUOTES,
+  FERTILIZER_BENCH_WARNINGS,
+  FERTILIZER_CARRIER_OPTIONS,
+  FERTILIZER_CARRIER_WARNING,
+  FERTILIZER_COMPANIES,
+  FERTILIZER_CONTEXT,
+  FERTILIZER_FREIGHT_ANALYSIS,
+  FERTILIZER_FREIGHT_AS_OF,
+  FERTILIZER_FREIGHT_BASIS,
+  FERTILIZER_FREIGHT_LANES,
+  FERTILIZER_FREIGHT_READING,
+  FERTILIZER_ORIGINS,
+  FERTILIZER_PORTS,
+  FERTILIZER_PRIORITIES,
+  FERTILIZER_PRODUCTS,
+  FERTILIZER_QUOTE_CHECKS,
+  FERTILIZER_ROUTE_NOTES,
+  FERTILIZER_SOURCES,
+  FERTILIZER_TRANSIT_NOTE,
+  benchmarkLines,
+  benchmarkRoutes,
+  fertilizerCompaniesByBucket,
+  importFocusedCount,
+} from '../src/data/fertilizer';
 import type { IntelligenceRecord, RateProviderType } from '../src/types';
 import { STATUS_LABEL } from '../src/types';
 import { GAZETTEER } from '../src/data/gazetteer';
@@ -146,6 +174,165 @@ check('quotes without a stated lane are not compared', buildRateGroups(collectRa
 const unrated = rateRec('rate-unrated', 'Rate on request / 40HC', { route: 'Shanghai → Los Angeles' });
 const unratedGroups = buildRateGroups(collectRateQuotes([unrated]));
 check('rate text without an amount stays visible but unrated', unratedGroups.length === 1 && unratedGroups[0].peers[0].rank === 'unrated');
+
+/* --------------------------- companies directory --------------------------- */
+
+check('companies directory has 50+ companies', COMPANIES.length >= 50);
+check('company ids are unique', new Set(COMPANIES.map((c) => c.id)).size === COMPANIES.length);
+check(
+  'every company belongs to a known section',
+  COMPANIES.every((c) => COMPANY_CATEGORIES.some((cat) => cat.id === c.category))
+);
+check('every section has at least one company', COMPANY_CATEGORIES.every((cat) => COMPANIES.some((c) => c.category === cat.id)));
+check('every company has a 0-100 fit score', COMPANIES.every((c) => Number.isFinite(c.amFit) && c.amFit >= 0 && c.amFit <= 100));
+check('every company has at least one fit reason', COMPANIES.every((c) => c.fitReasons.length > 0));
+check('every company cites a source document', COMPANIES.every((c) => !!c.sourceDoc));
+check('AM-assessed companies are 16', COMPANIES.filter((c) => c.fitSource === 'am_assessment').length === 16);
+check(
+  'AM-assessed scores match the assessment report',
+  COMPANIES.find((c) => c.id === 'egs-packing')?.amFit === 77 &&
+    COMPANIES.find((c) => c.id === 'wakalex')?.amFit === 75 &&
+    COMPANIES.find((c) => c.id === 'cap-pet')?.amFit === 69 &&
+    COMPANIES.find((c) => c.id === 'star-machine')?.amFit === 39 &&
+    COMPANIES.find((c) => c.id === 'fecoam')?.amFit === 36
+);
+check(
+  'every AM-assessed company keeps its wave',
+  COMPANIES.filter((c) => c.fitSource === 'am_assessment').every((c) => !!c.amWave)
+);
+check(
+  'researched company data cites an https source',
+  COMPANIES.filter((c) => c.researchSources).every((c) => c.researchSources!.every((u) => u.startsWith('https://')))
+);
+check(
+  'AM-assessed contacts only exist with researched sources',
+  COMPANIES.filter((c) => c.fitSource === 'am_assessment' && (c.contact || c.website)).every(
+    (c) => (c.researchSources?.length ?? 0) > 0
+  )
+);
+check(
+  'AM-assessed entries without research do not invent contacts',
+  COMPANIES.filter((c) => c.fitSource === 'am_assessment' && !c.researchSources).every((c) => !c.contact && !c.website)
+);
+check(
+  'each section is ranked by fit, not alphabetically',
+  companiesByCategory().every((g) => g.companies.every((c, i) => i === 0 || g.companies[i - 1].amFit >= c.amFit))
+);
+check('top prospect excludes carriers and forwarders', topProspect()?.role === 'prospect');
+check(
+  'top prospect has the highest prospect score',
+  topProspect()?.amFit === Math.max(...COMPANIES.filter((c) => c.role === 'prospect').map((c) => c.amFit))
+);
+check(
+  'fit bands map correctly',
+  fitBand(80) === 'very-high' && fitBand(75) === 'very-high' && fitBand(74) === 'high' && fitBand(60) === 'high' && fitBand(59) === 'medium' && fitBand(40) === 'medium' && fitBand(39) === 'low'
+);
+
+/* --------------------------- fertilizer section ---------------------------- */
+
+check('fertilizer database has 21 companies', FERTILIZER_COMPANIES.length === 21);
+check('fertilizer company ids are unique', new Set(FERTILIZER_COMPANIES.map((c) => c.id)).size === FERTILIZER_COMPANIES.length);
+check(
+  'fertilizer classifications match the brief',
+  FERTILIZER_COMPANIES.filter((c) => c.classification === 'B').length === 4 &&
+    FERTILIZER_COMPANIES.filter((c) => c.classification === 'A/B').length === 1 &&
+    FERTILIZER_COMPANIES.filter((c) => c.classification === 'C').length === 10 &&
+    FERTILIZER_COMPANIES.filter((c) => c.classification === 'D').length === 6
+);
+check('15 fertilizer companies are import-focused', importFocusedCount() === 15);
+check('all three fertilizer company groups are populated', fertilizerCompaniesByBucket().length === 3);
+check(
+  'every fertilizer company has an evidence line',
+  FERTILIZER_COMPANIES.every((c) => c.evidence.length > 0 && c.location.length > 0 && c.products.length > 0)
+);
+check('fertilizer priority shortlist has 3 tiers', FERTILIZER_PRIORITIES.length === 3 && FERTILIZER_PRIORITIES.every((t) => t.companies.length > 0));
+check('fertilizer product mapping has 5 families', FERTILIZER_PRODUCTS.length === 5 && FERTILIZER_PRODUCTS.every((p) => p.hs && p.targets.length > 0));
+check(
+  'origin matrix keeps the documented totals',
+  FERTILIZER_ORIGINS.length === 2 && FERTILIZER_ORIGINS[0].totalUsdM === 369.04 && FERTILIZER_ORIGINS[1].totalUsdM === 45.3
+);
+check(
+  'listed origin partners never exceed the total',
+  FERTILIZER_ORIGINS.every((b) => b.rows.reduce((s, r) => s + r.valueUsdM, 0) <= b.totalUsdM)
+);
+check(
+  'port profiles include the three gateways',
+  FERTILIZER_PORTS.length === 3 &&
+    ['EGALY', 'EGSOK', 'EGDAM'].every((code) => FERTILIZER_PORTS.some((p) => p.codes.includes(code)))
+);
+check('fertilizer sources are https', FERTILIZER_SOURCES.length === 9 && FERTILIZER_SOURCES.every((s) => s.url.startsWith('https://')));
+check('fertilizer brief preserves the B/L reality check', FERTILIZER_CONTEXT.caveat.includes('Bill-of-Lading'));
+
+check('China→Egypt rate table has 4 origin ports', FERTILIZER_FREIGHT_LANES.length === 4 && FERTILIZER_FREIGHT_LANES.every((l) => l.toAlexandria && l.toSokhna));
+check('Qingdao → Alexandria range is preserved', FERTILIZER_FREIGHT_LANES.find((l) => l.id === 'qingdao')?.toAlexandria === 'USD 5,300–5,900');
+check('Tianjin → Sokhna figure carries its low-sample warning', !!FERTILIZER_FREIGHT_LANES.find((l) => l.id === 'tianjin')?.caveat);
+check(
+  'freight basis excludes origin/destination charges',
+  FERTILIZER_FREIGHT_BASIS.length === 3 && FERTILIZER_FREIGHT_BASIS.some((b) => b.includes('Excludes origin and destination'))
+);
+check('rate reading keeps the 3 comparison notes', FERTILIZER_FREIGHT_READING.length === 3);
+check(
+  'carrier shortlist has 6 ranked options',
+  FERTILIZER_CARRIER_OPTIONS.length === 6 && new Set(FERTILIZER_CARRIER_OPTIONS.map((c) => c.rank)).size === 6
+);
+check(
+  'carrier shortlist covers the named lines',
+  ['CMA CGM', 'Evergreen', 'ONE', 'COSCO', 'Yang Ming', 'HMM'].every((n) => FERTILIZER_CARRIER_OPTIONS.some((c) => c.carrier === n))
+);
+check('AM priorities keep Sokhna first', FERTILIZER_AM_PRIORITIES.length === 3 && FERTILIZER_AM_PRIORITIES[0].use === 'Ain Sokhna');
+check(
+  'X-Press Feeders caveat is preserved',
+  FERTILIZER_CARRIER_WARNING.includes('X-Press Feeders') && FERTILIZER_CARRIER_WARNING.includes('booking party')
+);
+check('freight indications carry an as-of date', FERTILIZER_FREIGHT_AS_OF.includes('2026'));
+
+/* ------------------- research 2 + attached 2024 workbook ------------------ */
+
+check('research 2 route notes cover Maersk and ONE', FERTILIZER_ROUTE_NOTES.length === 4 && ['Maersk', 'ONE'].every((c) => FERTILIZER_ROUTE_NOTES.some((r) => r.carrier === c)));
+check('transit note keeps the 24-49 day band', FERTILIZER_TRANSIT_NOTE.includes('24–49'));
+check(
+  'quote checklist covers DTHC/VAT, free time and ACID',
+  FERTILIZER_QUOTE_CHECKS.length === 3 &&
+    /DTHC/.test(FERTILIZER_QUOTE_CHECKS[0].title) &&
+    /free time/i.test(FERTILIZER_QUOTE_CHECKS[1].title) &&
+    /ACID/.test(FERTILIZER_QUOTE_CHECKS[2].title)
+);
+check('attached workbook has 50 detailed quotes', FERTILIZER_BENCH_QUOTES.length === 50);
+check('workbook quote ids are unique 1..50', new Set(FERTILIZER_BENCH_QUOTES.map((q) => q.id)).size === 50 && Math.min(...FERTILIZER_BENCH_QUOTES.map((q) => q.id)) === 1 && Math.max(...FERTILIZER_BENCH_QUOTES.map((q) => q.id)) === 50);
+check('workbook quotes are all dated 2024', FERTILIZER_BENCH_QUOTES.every((q) => q.valid.startsWith('2024-')));
+check('workbook quotes have positive amounts and transit', FERTILIZER_BENCH_QUOTES.every((q) => q.gp20 > 0 && q.gp40 > 0 && q.hq40 > 0 && q.transitDays > 0));
+check(
+  'workbook route averages match the summary sheet',
+  (() => {
+    const routes = benchmarkRoutes();
+    const find = (pol: string, pod: string) => routes.find((r) => r.pol === pol && r.pod === pod);
+    const qdSokhna = find('QINGDAO', 'Ain Sokhna (EGSOK)');
+    const shAlex = find('SHANGHAI', 'Alexandria (EGALY)');
+    const nbAlex = find('NINGBO', 'Alexandria (EGALY)');
+    const shSokhna = find('SHANGHAI', 'Ain Sokhna (EGSOK)');
+    const tjSokhna = find('TIANJIN', 'Ain Sokhna (EGSOK)');
+    return (
+      qdSokhna?.count === 2 && qdSokhna.avg20 === 3790 && qdSokhna.avg40hq === 4855 && qdSokhna.min40hq === 4590 && qdSokhna.max40hq === 5120 &&
+      shAlex?.count === 16 && shAlex.avg40hq === 4578 && shAlex.min40hq === 3780 && shAlex.max40hq === 5722 &&
+      nbAlex?.count === 7 && nbAlex.avg40hq === 4641 &&
+      shSokhna?.count === 5 && shSokhna.avg40hq === 5014 &&
+      tjSokhna?.avg20 === 3913
+    );
+  })()
+);
+check(
+  'workbook line averages match the carrier sheet',
+  (() => {
+    const lines = benchmarkLines();
+    const msk = lines.find((l) => l.carrier === 'MSK');
+    const cosco = lines.find((l) => l.carrier === 'COSCO');
+    const yml = lines.find((l) => l.carrier === 'YML');
+    return msk?.count === 4 && msk.avg40hq === 3890 && cosco?.count === 9 && cosco.avg40hq === 4887 && yml?.count === 5 && yml.avg40hq === 4466;
+  })()
+);
+check('workbook warnings are preserved', FERTILIZER_BENCH_WARNINGS.length === 5 && FERTILIZER_BENCH_WARNINGS.some((w) => w.includes('Bills of Lading')));
+check('workbook general references are separated', FERTILIZER_BENCH_GENERAL_REFS.length === 3);
+check('freight analysis documents the source conflicts', FERTILIZER_FREIGHT_ANALYSIS.length === 6 && FERTILIZER_FREIGHT_ANALYSIS.some((n) => n.includes('2024') && n.includes('2026')));
 
 /* ------------------------------ migrations -------------------------------- */
 

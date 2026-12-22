@@ -25,6 +25,8 @@ export interface CommandUiAction {
   focusRecordId?: string;
   openHelp?: boolean;
   openRates?: boolean;
+  openCompanies?: boolean;
+  openFertilizer?: boolean;
 }
 
 export interface CommandOutcome extends CommandResult {
@@ -103,10 +105,26 @@ export function runCommand(raw: string): CommandOutcome {
     return { ok: true, message: 'Opening freight rates.', ui: { openRates: true } };
   }
 
+  /* companies & customers directory */
+  if (/^(companies|company|customers?|directory)$/.test(cmd)) {
+    return { ok: true, message: 'Opening companies & customers.', ui: { openCompanies: true } };
+  }
+
+  /* fertilizer import intelligence */
+  if (/^(fertilizers?|fertilisers?)$/.test(cmd)) {
+    return { ok: true, message: 'Opening fertilizer imports.', ui: { openFertilizer: true } };
+  }
+
   /* show records */
   if (/^(show|list|open)\b/.test(cmd) || /records?\b/.test(cmd) || /dashboard\b/.test(cmd)) {
     if (/\b(rates?|prices?|quotations?)\b/.test(cmd)) {
       return { ok: true, message: 'Opening freight rates.', ui: { openRates: true } };
+    }
+    if (/\b(companies|company|customers?|directory)\b/.test(cmd)) {
+      return { ok: true, message: 'Opening companies & customers.', ui: { openCompanies: true } };
+    }
+    if (/\b(fertilizers?|fertilisers?)\b/.test(cmd)) {
+      return { ok: true, message: 'Opening fertilizer imports.', ui: { openFertilizer: true } };
     }
     if (/pending/.test(cmd)) {
       return { ok: true, message: 'Opening records — pending review.', ui: { openRecords: true, filter: 'pending' } };
