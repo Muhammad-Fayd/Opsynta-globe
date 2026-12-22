@@ -1,0 +1,256 @@
+/**
+ * Header — the top bar of the reference dashboard:
+ * back button + page title + breadcrumb on the left, a pill search and the
+ * combined KPI pills in the centre, the PREMIUM badge and the operator avatar
+ * (with a working dropdown) on the right.
+ *
+ * Every number is derived from the live store; the avatar menu wires the
+ * existing records / input / sound / import / export actions.
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { store } from '../../services/store';
+import { frameMeter } from '../../services/frameMeter';
+
+function ShipIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 17.5 12 21l9-3.5" />
+      <path d="M5 15.5V11l7-3 7 3v4.5" />
+      <path d="M12 8V4" />
+      <path d="M9 4h6" />
+    </svg>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
+export function Header({
+  onNotify,
+  onOpenRecords,
+  onOpenInput,
+  soundOn,
+  onToggleSound,
+}: {
+  onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
+  onOpenRecords: () => void;
+  onOpenInput: () => void;
+  soundOn: boolean;
+  onToggleSound: () => void;
+}) {
+  const [frameMs, setFrameMs] = useState<number | null>(null);
+  const [query, setQuery] = useState('');
+  const [shipments, setShipments] = useState(0);
+  const [alerts, setAlerts] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const importRef = useRef<HTMLInputElement | null>(null);
+
+  /* real frame-time — surfaced in the breadcrumb status */
+  useEffect(() => frameMeter.subscribe((ms) => setFrameMs(ms)), []);
+
+  /* KPI pills follow the store */
+  useEffect(() => {
+    const sync = () => {
+      const k = store.kpis();
+      setShipments(k.shipments);
+      setAlerts(k.alerts);
+    };
+    sync();
+    return store.subscribe(sync);
+  }, []);
+
+  /* close the avatar menu on outside click / Escape */
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    const lower = q.toLowerCase();
+    const locations = store.allLocations();
+    const hit =
+      locations.find((l) => l.id.toLowerCase() === lower) ??
+      locations.find((l) => (l.code ?? '').toLowerCase() === lower) ??
+      locations.find((l) => l.name.toLowerCase() === lower) ??
+      locations.find((l) => l.name.toLowerCase().includes(lower) || l.aliases?.some((a) => a.toLowerCase().includes(lower)));
+    if (hit) {
+      window.dispatchEvent(
+        new CustomEvent('opsynta:focus-location', { detail: { lat: hit.latitude, lng: hit.longitude, label: hit.name } })
+      );
+      onNotify(`Focusing on ${hit.name}.`, 'ok');
+      setQuery('');
+    } else {
+      onNotify(`No known location matches “${q}”. Try a port or city name.`, 'warn');
+    }
+  };
+
+  const goHome = () => {
+    window.dispatchEvent(new Event('opsynta:reset-view'));
+    onNotify('View reset to the global overview.', 'ok');
+  };
+
+  const doExport = () => {
+    const json = store.exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `opsynta-globe-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setMenuOpen(false);
+    onNotify('Data exported as JSON.', 'ok');
+  };
+
+  const doImport = async (file?: File) => {
+    if (!file) return;
+    const text = await file.text();
+    const res = store.importJSON(text);
+    onNotify(res.message, res.ok ? 'ok' : 'err');
+    if (importRef.current) importRef.current.value = '';
+  };
+
+  const menuAction = (fn: () => void) => {
+    setMenuOpen(false);
+    fn();
+  };
+
+  return (
+    <header className="hud-header">
+      <div className="header-left">
+        <div className="header-brand" title="Opsynta — Global Logistics Intelligence" aria-label="Opsynta">
+          <span className="brand-dot" aria-hidden="true" />
+          <span className="brand-word">Opsynta</span>
+        </div>
+        <span className="header-sep" aria-hidden="true" />
+
+        <button className="back-btn" onClick={goHome} title="Back to the global view" aria-label="Back to global view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5" />
+            <path d="m11 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div className="header-title">
+          <h1>Global View</h1>
+          <div className="breadcrumb">
+            <span>Map</span>
+            <i>/</i>
+            <span>Global View</span>
+            <i>/</i>
+            <span className="crumb-active" title={frameMs == null ? 'Live status' : `Measured frame time: ${frameMs.toFixed(0)} ms`}>
+              <em className="crumb-dot" />
+              Status
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="header-center">
+        <form className="search-bar" onSubmit={submitSearch}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search"
+            aria-label="Search for a port, city or hub"
+          />
+        </form>
+
+        <div className="kpi-pills">
+          <div className="kpi-pill kpi-pill-blue" title="Approved shipments on the globe">
+            <ShipIcon />
+            <span className="kpi-k">Shipments</span>
+            <span className="kpi-v">{shipments}</span>
+          </div>
+          <div className="kpi-pill kpi-pill-amber" title="Active maritime alerts">
+            <AlertIcon />
+            <span className="kpi-k">Alerts</span>
+            <span className="kpi-v">{alerts}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="header-right">
+        <button
+          className="premium-pill"
+          title="Opsynta Premium workspace"
+          onClick={() => onNotify('Opsynta Premium workspace — this prototype runs locally.', 'ok')}
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="m12 2 2.6 6.3L21 11l-6.4 2.7L12 20l-2.6-6.3L3 11l6.4-2.7z" />
+          </svg>
+          <span>PREMIUM</span>
+        </button>
+
+        <div className="avatar-wrap" ref={menuRef}>
+          <button
+            className={`avatar-chip ${menuOpen ? 'open' : ''}`}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title="Operator menu"
+          >
+            <span className="avatar-face">OT</span>
+            <span className="avatar-name">Ops Team</span>
+            <svg className="avatar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          {menuOpen && (
+            <div className="avatar-menu" role="menu">
+              <div className="avatar-menu-head">
+                <span className="avatar-face">OT</span>
+                <div>
+                  <b>Ops Team</b>
+                  <small>Local operator · offline data</small>
+                </div>
+              </div>
+              <button role="menuitem" onClick={() => menuAction(onOpenRecords)}>Records panel</button>
+              <button role="menuitem" onClick={() => menuAction(onOpenInput)}>Add intelligence</button>
+              <button role="menuitem" onClick={() => menuAction(onToggleSound)}>
+                Sound: {soundOn ? 'on' : 'off'}
+              </button>
+              <button role="menuitem" onClick={doExport}>Export data (JSON)</button>
+              <button role="menuitem" onClick={() => menuAction(() => importRef.current?.click())}>Import data (JSON)</button>
+              <input
+                ref={importRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => void doImport(e.target.files?.[0])}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
