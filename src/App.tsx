@@ -23,6 +23,7 @@ import { RatesPanel } from './components/rates/RatesPanel';
 import { CompaniesPanel } from './components/companies/CompaniesPanel';
 import { FertilizerPanel } from './components/fertilizer/FertilizerPanel';
 import { sound } from './audio/sound';
+import type { SearchHit } from './services/globalSearch';
 import { store } from './services/store';
 import { useUndoStack } from './hooks/useStore';
 
@@ -41,6 +42,8 @@ export default function App() {
   const [fertilizerOpen, setFertilizerOpen] = useState(false);
   const [recordsFilter, setRecordsFilter] = useState<string>('all');
   const [focusRecordId, setFocusRecordId] = useState<string | undefined>(undefined);
+  const [panelQuery, setPanelQuery] = useState('');
+  const [fertHighlight, setFertHighlight] = useState<string | undefined>(undefined);
   const [notices, setNotices] = useState<Notice[]>([]);
   const undoStack = useUndoStack();
   const noticeSeq = useRef(0);
@@ -100,6 +103,38 @@ export default function App() {
     setRecordsOpen(true);
   }, []);
 
+  /* global header search results */
+  const handleSearchHit = useCallback((hit: SearchHit) => {
+    if (hit.target === 'globe' && hit.location) {
+      window.dispatchEvent(
+        new CustomEvent('opsynta:focus-location', {
+          detail: { lat: hit.location.lat, lng: hit.location.lng, label: hit.location.name },
+        })
+      );
+      notify(`Focusing on ${hit.location.name}.`, 'ok');
+      return;
+    }
+    if (hit.target === 'records') {
+      setRecordsFilter('all');
+      setFocusRecordId(hit.recordId);
+      setRecordsOpen(true);
+      return;
+    }
+    if (hit.target === 'rates') {
+      setPanelQuery(hit.filterQuery ?? '');
+      setRatesOpen(true);
+      return;
+    }
+    if (hit.target === 'companies') {
+      setPanelQuery(hit.filterQuery ?? '');
+      setCompaniesOpen(true);
+      return;
+    }
+    setPanelQuery('');
+    setFertHighlight(hit.title);
+    setFertilizerOpen(true);
+  }, [notify]);
+
   /* command-bar UI actions */
   const handleUiAction = useCallback((ui: { openRecords?: boolean; filter?: string; focusRecordId?: string; openRates?: boolean; openCompanies?: boolean; openFertilizer?: boolean }) => {
     if (ui.openRates) {
@@ -151,6 +186,7 @@ export default function App() {
           onNotify={notify}
           onOpenRecords={openRecords}
           onOpenInput={openInput}
+          onSearchHit={handleSearchHit}
           soundOn={soundOn}
           onToggleSound={toggleSound}
         />
@@ -174,9 +210,13 @@ export default function App() {
         onNotify={notify}
       />
 
-      <RatesPanel open={ratesOpen} onClose={() => setRatesOpen(false)} />
-      <CompaniesPanel open={companiesOpen} onClose={() => setCompaniesOpen(false)} />
-      <FertilizerPanel open={fertilizerOpen} onClose={() => setFertilizerOpen(false)} />
+      <RatesPanel open={ratesOpen} onClose={() => setRatesOpen(false)} initialQuery={panelQuery} />
+      <CompaniesPanel open={companiesOpen} onClose={() => setCompaniesOpen(false)} initialQuery={panelQuery} />
+      <FertilizerPanel
+        open={fertilizerOpen}
+        onClose={() => setFertilizerOpen(false)}
+        highlightText={fertHighlight}
+      />
 
       <div className="toast-wrap">
         {notices.map((n) => (

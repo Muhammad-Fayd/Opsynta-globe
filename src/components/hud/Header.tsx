@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { SEARCH_KIND_LABEL, searchOpsynta, type SearchHit } from '../../services/globalSearch';
 import { store } from '../../services/store';
 import { frameMeter } from '../../services/frameMeter';
 
@@ -37,22 +38,28 @@ export function Header({
   onNotify,
   onOpenRecords,
   onOpenInput,
+  onSearchHit,
   soundOn,
   onToggleSound,
 }: {
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
   onOpenRecords: () => void;
   onOpenInput: () => void;
+  onSearchHit: (hit: SearchHit) => void;
   soundOn: boolean;
   onToggleSound: () => void;
 }) {
   const [frameMs, setFrameMs] = useState<number | null>(null);
   const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [activeHit, setActiveHit] = useState(0);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [shipments, setShipments] = useState(0);
   const [alerts, setAlerts] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const searchRef = useRef<HTMLDivElement | null>(null);
   const importRef = useRef<HTMLInputElement | null>(null);
 
   /* real frame-time — surfaced in the breadcrumb status */
@@ -69,14 +76,18 @@ export function Header({
     return store.subscribe(sync);
   }, []);
 
-  /* close the avatar menu on outside click / Escape */
+  /* close menus on outside click / Escape */
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !dropdownOpen) return;
     const onDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) setDropdownOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setDropdownOpen(false);
+      }
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -84,28 +95,31 @@ export function Header({
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [menuOpen]);
+  }, [menuOpen, dropdownOpen]);
+
+  /* live suggestions follow the input */
+  useEffect(() => {
+    const found = searchOpsynta(query);
+    setHits(found);
+    setActiveHit(0);
+  }, [query]);
+
+  const chooseHit = (hit: SearchHit) => {
+    onSearchHit(hit);
+    setQuery('');
+    setHits([]);
+    setDropdownOpen(false);
+  };
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
     if (!q) return;
-    const lower = q.toLowerCase();
-    const locations = store.allLocations();
-    const hit =
-      locations.find((l) => l.id.toLowerCase() === lower) ??
-      locations.find((l) => (l.code ?? '').toLowerCase() === lower) ??
-      locations.find((l) => l.name.toLowerCase() === lower) ??
-      locations.find((l) => l.name.toLowerCase().includes(lower) || l.aliases?.some((a) => a.toLowerCase().includes(lower)));
-    if (hit) {
-      window.dispatchEvent(
-        new CustomEvent('opsynta:focus-location', { detail: { lat: hit.latitude, lng: hit.longitude, label: hit.name } })
-      );
-      onNotify(`Focusing on ${hit.name}.`, 'ok');
-      setQuery('');
-    } else {
-      onNotify(`No known location matches “${q}”. Try a port or city name.`, 'warn');
+    if (hits.length > 0) {
+      chooseHit(hits[Math.min(activeHit, hits.length - 1)]);
+      return;
     }
+    onNotify(`No match for “${q}” in locations, records or research datasets.`, 'warn');
   };
 
   const goHome = () => {
@@ -170,18 +184,77 @@ export function Header({
       </div>
 
       <div className="header-center">
-        <form className="search-bar" onSubmit={submitSearch}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search"
-            aria-label="Search for a port, city or hub"
-          />
-        </form>
+        <div className="search-wrap" ref={searchRef}>
+          <form className="search-bar" onSubmit={submitSearch}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setDropdownOpen(true);
+              }}
+              onFocus={() => setDropdownOpen(true)}
+              onKeyDown={(e) => {
+                if (!hits.length) return;
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setDropdownOpen(true);
+                  setActiveHit((i) => (i + 1) % hits.length);
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setActiveHit((i) => (i - 1 + hits.length) % hits.length);
+                }
+              }}
+              placeholder="Search ports, records, companies…"
+              aria-label="Search Opsynta"
+              role="combobox"
+              aria-expanded={dropdownOpen && hits.length > 0}
+              aria-controls="opsynta-search-results"
+              autoComplete="off"
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => {
+                  setQuery('');
+                  setHits([]);
+                  setDropdownOpen(false);
+                }}
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
+          </form>
+
+          {dropdownOpen && query.trim().length >= 2 && (
+            <div className="search-results" id="opsynta-search-results" role="listbox">
+              {hits.length === 0 ? (
+                <div className="search-empty">No match for “{query.trim()}”.</div>
+              ) : (
+                hits.map((hit, i) => (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={i === activeHit}
+                    className={`search-hit ${i === activeHit ? 'active' : ''}`}
+                    key={hit.id}
+                    onMouseEnter={() => setActiveHit(i)}
+                    onClick={() => chooseHit(hit)}
+                  >
+                    <span className="search-hit-kind">{SEARCH_KIND_LABEL[hit.kind]}</span>
+                    <span className="search-hit-title">{hit.title}</span>
+                    <span className="search-hit-sub">{hit.subtitle}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="kpi-pills">
           <div className="kpi-pill kpi-pill-blue" title="Approved shipments on the globe">

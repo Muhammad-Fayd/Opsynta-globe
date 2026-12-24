@@ -35,9 +35,46 @@ import {
   fertilizerCompaniesByBucket,
   importFocusedCount,
 } from '../src/data/fertilizer';
+import {
+  EGYPT_IMPORT_BASELINE_2024,
+  HS3105_ORIGIN_2024,
+  OPERATIONAL_CONCLUSION,
+  OPPORTUNITY_LANES,
+  PRIORITY_PRODUCT_LANES,
+  PRIORITY_PROSPECTS,
+  PRODUCT_EVIDENCE_ROWS,
+  PUBLIC_EVIDENCE_COMPANIES,
+  PUBLIC_EVIDENCE_SOURCES,
+  VOLZA_SUMMARY,
+  formatUsd,
+} from '../src/data/fertilizerPublicEvidence';
+import {
+  CONTACT_PRIORITIES,
+  FERTILIZER_SUPPLIERS,
+  GRADE_CONFUSION_ROWS,
+  MARKET_REPORT_WATCHLIST,
+  PRODUCT_STAGE_MAP,
+  QUALIFICATION_QUESTIONS,
+  SHIPPING_SUITABILITY,
+  SUPPLIER_LINKS_TO_EGYPT,
+  SUPPLIER_TIER_ORDER,
+} from '../src/data/fertilizerSupplierResearch';
+import {
+  EGYPT_MARKET_FIT,
+  EGYPT_TRADE_DATA,
+  EGYPT_TRADE_KEY_FINDINGS,
+  MAP_MKP_COMPANIES,
+  PRIORITY_SUPPLIERS,
+  SUPPLIER_DB_GENERAL_SOURCES,
+  SUPPLIER_DB_HIGHLIGHTS,
+  SUPPLIER_DB_META,
+  SUPPLIER_DB_READ_ME,
+  companiesByDbClass,
+} from '../src/data/mapMkpSupplierDatabase';
 import type { IntelligenceRecord, RateProviderType } from '../src/types';
 import { STATUS_LABEL } from '../src/types';
 import { GAZETTEER } from '../src/data/gazetteer';
+import { searchOpsynta } from '../src/services/globalSearch';
 
 let pass = 0;
 let fail = 0;
@@ -372,6 +409,250 @@ check(
     new Set(FERTILIZER_DB_SHORTLIST.map((s) => s.rank)).size === 25 &&
     FERTILIZER_DB_SHORTLIST.every((s) => Object.values(s.scores).every((n) => n >= 1 && n <= 5))
 );
+
+/* ------------------- research 2: public-evidence baseline ------------------ */
+
+check('public-evidence research has 27 company entries', PUBLIC_EVIDENCE_COMPANIES.length === 27);
+check(
+  'public-evidence company ids are unique',
+  new Set(PUBLIC_EVIDENCE_COMPANIES.map((c) => c.id)).size === PUBLIC_EVIDENCE_COMPANIES.length
+);
+check(
+  'public-evidence classes match the document (0 A, 1 B, 8 C, 18 D)',
+  PUBLIC_EVIDENCE_COMPANIES.filter((c) => c.classification === 'A').length === 0 &&
+    PUBLIC_EVIDENCE_COMPANIES.filter((c) => c.classification === 'B').length === 1 &&
+    PUBLIC_EVIDENCE_COMPANIES.filter((c) => c.classification === 'C').length === 8 &&
+    PUBLIC_EVIDENCE_COMPANIES.filter((c) => c.classification === 'D').length === 18
+);
+check(
+  'only Mediterranean Fertilizers is class B',
+  PUBLIC_EVIDENCE_COMPANIES.filter((c) => c.classification === 'B').every((c) => c.id === 'mediterranean-fertilizers')
+);
+check(
+  'every public-evidence company keeps role and evidence',
+  PUBLIC_EVIDENCE_COMPANIES.every((c) => c.role.length > 0 && c.evidence.length > 0)
+);
+check('public-evidence companies do not invent Arabic names', PUBLIC_EVIDENCE_COMPANIES.every((c) => !c.nameAr));
+check('import baseline has 12 HS lines', EGYPT_IMPORT_BASELINE_2024.length === 12);
+check(
+  'MOP is the largest baseline line',
+  Math.max(...EGYPT_IMPORT_BASELINE_2024.map((r) => r.valueUsd)) ===
+    EGYPT_IMPORT_BASELINE_2024.find((r) => r.id === 'mop')?.valueUsd
+);
+check(
+  'MOP baseline value and weight are preserved',
+  EGYPT_IMPORT_BASELINE_2024.find((r) => r.id === 'mop')?.valueUsd === 104206000 &&
+    EGYPT_IMPORT_BASELINE_2024.find((r) => r.id === 'mop')?.quantityTonnes === 285426.4
+);
+check(
+  'SOP value is preserved with quantity unverified',
+  EGYPT_IMPORT_BASELINE_2024.find((r) => r.id === 'sop')?.valueUsd === 32168000 &&
+    EGYPT_IMPORT_BASELINE_2024.find((r) => r.id === 'sop')?.quantityTonnes === null
+);
+check(
+  'every baseline row has a positive value and a conclusion',
+  EGYPT_IMPORT_BASELINE_2024.every((r) => r.valueUsd > 0 && r.conclusion.length > 0)
+);
+check(
+  'HS 3105 origin matrix keeps the documented totals',
+  HS3105_ORIGIN_2024.totalUsdM === 123.7 && HS3105_ORIGIN_2024.totalTonnes === 75630
+);
+check('HS 3105 origin shares never exceed 100%', HS3105_ORIGIN_2024.rows.reduce((s, r) => s + r.sharePct, 0) <= 100);
+check(
+  'HS 3105 origin matrix keeps the five surfaced countries',
+  HS3105_ORIGIN_2024.rows.map((r) => r.country).join(',') === 'China,Spain,Russia,Chile,Jordan'
+);
+check(
+  'product evidence keeps 16 product rows and no named A importer',
+  PRODUCT_EVIDENCE_ROWS.length === 16 && PRODUCT_EVIDENCE_ROWS.every((r) => r.namedAClassImporter === 'None')
+);
+check(
+  'product evidence keeps prospects and evidence for every row',
+  PRODUCT_EVIDENCE_ROWS.every((r) => r.prospects.length > 0 && r.evidence.length > 0)
+);
+check(
+  'priority prospect shortlist has 6 ranked rows',
+  PRIORITY_PROSPECTS.length === 6 && new Set(PRIORITY_PROSPECTS.map((p) => p.rank)).size === 6
+);
+check('priority product lanes keep the 5 documented lanes', PRIORITY_PRODUCT_LANES.length === 5);
+check('opportunity map has 6 lanes', OPPORTUNITY_LANES.length === 6);
+check('public-evidence source register has 10 sources', PUBLIC_EVIDENCE_SOURCES.length === 10);
+check(
+  'operational conclusion refuses buyer/vessel claims',
+  OPERATIONAL_CONCLUSION.includes('No reviewed record supports stating that a named Egyptian buyer uses bulk vessels')
+);
+check(
+  'Volza aggregate counts are preserved',
+  VOLZA_SUMMARY.shipments === 217 && VOLZA_SUMMARY.buyers === 35 && VOLZA_SUMMARY.suppliers === 55
+);
+check(
+  'formatUsd keeps exact small values and millions',
+  formatUsd(66372) === 'US$66,372' && formatUsd(104206000) === 'US$104.206m' && formatUsd(296200000) === 'US$296.2m'
+);
+
+/* ----------------- MAP / MKP supplier research (R1 + R2) ------------------ */
+
+const normSupplier = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+check('supplier research has 46 unique company entries', FERTILIZER_SUPPLIERS.length === 46);
+check(
+  'supplier ids are unique',
+  new Set(FERTILIZER_SUPPLIERS.map((s) => s.id)).size === FERTILIZER_SUPPLIERS.length
+);
+check(
+  'supplier names are deduplicated (merged R1/R2 entries appear once)',
+  new Set(FERTILIZER_SUPPLIERS.map((s) => normSupplier(s.name))).size === FERTILIZER_SUPPLIERS.length
+);
+check(
+  'supplier tiers match the documented split (8 factories, 26 suppliers, 11 global, 1 unverified)',
+  FERTILIZER_SUPPLIERS.filter((s) => s.tier === 'china_factory').length === 8 &&
+    FERTILIZER_SUPPLIERS.filter((s) => s.tier === 'china_supplier').length === 26 &&
+    FERTILIZER_SUPPLIERS.filter((s) => s.tier === 'global_producer').length === 11 &&
+    FERTILIZER_SUPPLIERS.filter((s) => s.tier === 'historical_unverified').length === 1
+);
+check(
+  'every supplier tier is in the declared order',
+  FERTILIZER_SUPPLIERS.every((s) => SUPPLIER_TIER_ORDER.includes(s.tier))
+);
+check(
+  'every supplier keeps a product, an assessment and its provenance',
+  FERTILIZER_SUPPLIERS.every(
+    (s) =>
+      s.products.length > 0 &&
+      s.assessment.length > 0 &&
+      s.documentedIn.length > 0 &&
+      s.documentedIn.every((d) => d === 'R1' || d === 'R2')
+  )
+);
+check(
+  'global and historical entries are outside China',
+  FERTILIZER_SUPPLIERS.filter((s) => s.tier === 'global_producer' || s.tier === 'historical_unverified').every(
+    (s) => s.country !== 'China'
+  )
+);
+const huaRong = FERTILIZER_SUPPLIERS.filter((s) => s.id === 'shifang-hua-rong');
+check(
+  'Hua Rong is merged from both research parts with MAP and MKP',
+  huaRong.length === 1 &&
+    huaRong[0].documentedIn.join(',') === 'R1,R2' &&
+    huaRong[0].products.some((p) => p.product === 'MAP') &&
+    huaRong[0].products.some((p) => p.product === 'MKP')
+);
+const hanhao = FERTILIZER_SUPPLIERS.filter((s) => s.id === 'shijiazhuang-hanhao');
+check(
+  'Hanhao appears once with both MAP and MKP',
+  hanhao.length === 1 &&
+    hanhao[0].products.some((p) => p.product === 'MAP') &&
+    hanhao[0].products.some((p) => p.product === 'MKP')
+);
+check(
+  'Lomon, Star Grace and E-Zhong each appear exactly once',
+  ['sichuan-lomon', 'star-grace', 'hubei-e-zhong'].every(
+    (id) => FERTILIZER_SUPPLIERS.filter((s) => s.id === id).length === 1
+  )
+);
+check('grade-confusion table has 4 product rows', GRADE_CONFUSION_ROWS.length === 4);
+check('product-stage map has 3 manufacturing stages', PRODUCT_STAGE_MAP.length === 3);
+check('contact priorities keep 3 tiers', CONTACT_PRIORITIES.length === 3 && CONTACT_PRIORITIES.every((t) => t.companies.length > 0));
+check('shipping suitability has 4 cautions', SHIPPING_SUITABILITY.length === 4);
+check('qualification checklist has 10 questions', QUALIFICATION_QUESTIONS.length === 10);
+check('market-report watchlist is kept separate', MARKET_REPORT_WATCHLIST.length >= 5);
+check(
+  'Egypt link states that no supplier was documented as selling to Egypt',
+  SUPPLIER_LINKS_TO_EGYPT.some((l) => l.includes('No Chinese or Israeli MAP/MKP supplier')) &&
+    SUPPLIER_LINKS_TO_EGYPT.some((l) => l.includes('not Egypt'))
+);
+
+/* ---------------- MAP / MKP supplier workbook database -------------------- */
+
+check(
+  'supplier workbook has 45 unique companies with unique names',
+  MAP_MKP_COMPANIES.length === 45 &&
+    new Set(MAP_MKP_COMPANIES.map((c) => c.id)).size === 45 &&
+    new Set(MAP_MKP_COMPANIES.map((c) => c.name)).size === 45
+);
+check(
+  'supplier workbook split is 28 China + 17 global',
+  MAP_MKP_COMPANIES.filter((c) => c.country === 'China').length === 28 &&
+    MAP_MKP_COMPANIES.filter((c) => c.country !== 'China').length === 17
+);
+check(
+  'supplier workbook class counts are A33 / B9 / C3',
+  SUPPLIER_DB_META.classCounts.A === 33 && SUPPLIER_DB_META.classCounts.B === 9 && SUPPLIER_DB_META.classCounts.C === 3
+);
+check('every supplier has a product-matrix flag', MAP_MKP_COMPANIES.every((c) => c.productMatrix.length > 0));
+check('every supplier has at least one evidence link', MAP_MKP_COMPANIES.every((c) => c.evidenceLinks.length > 0));
+check(
+  'all 126 source links are stored exactly once',
+  (() => {
+    const urls = new Set([
+      ...MAP_MKP_COMPANIES.flatMap((c) => c.evidenceLinks),
+      ...SUPPLIER_DB_GENERAL_SOURCES.map((s) => s.url),
+    ]);
+    return urls.size === SUPPLIER_DB_META.sourceRegisterLinks;
+  })()
+);
+check(
+  'Monband is documented as the Egypt-linked factory',
+  !!MAP_MKP_COMPANIES.find((c) => c.name.includes('Monband'))?.exportMarkets?.includes('EGYPT')
+);
+check(
+  'ANSJ lists Egypt as a served market',
+  !!MAP_MKP_COMPANIES.find((c) => c.name.includes('Ansheng'))?.exportMarkets?.includes('EGYPT')
+);
+check(
+  'Lifosa keeps the suspension red flag',
+  /SUSPENDED/.test(MAP_MKP_COMPANIES.find((c) => c.name.includes('Lifosa'))?.notes ?? '')
+);
+check(
+  'Nutrien keeps the Redwater closure flag',
+  /Redwater/.test(MAP_MKP_COMPANIES.find((c) => c.name.includes('Nutrien'))?.notes ?? '')
+);
+check(
+  'company grouping returns all three classes covering 45 companies',
+  companiesByDbClass().length === 3 && companiesByDbClass().reduce((s, g) => s + g.companies.length, 0) === 45
+);
+check(
+  'Egypt market fit keeps 8 MOA-registered buyers',
+  EGYPT_MARKET_FIT.length === 8 && EGYPT_MARKET_FIT.some((r) => r.englishName.includes('Quesna Monband'))
+);
+check(
+  'priority shortlist has 15 ranked suppliers starting with Monband',
+  PRIORITY_SUPPLIERS.length === 15 &&
+    new Set(PRIORITY_SUPPLIERS.map((p) => p.rank)).size === 15 &&
+    PRIORITY_SUPPLIERS[0].company.includes('Monband')
+);
+check('trade data keeps 110 UN Comtrade rows', EGYPT_TRADE_DATA.length === 110);
+check(
+  'trade rows are 2022-2025 with positive values',
+  EGYPT_TRADE_DATA.every((r) => r.year >= 2022 && r.year <= 2025 && (r.valueUsd ?? 0) > 0)
+);
+check(
+  'trade key findings are kept in English and Arabic',
+  EGYPT_TRADE_KEY_FINDINGS.english.length > 0 && EGYPT_TRADE_KEY_FINDINGS.arabic.length > 0
+);
+check(
+  'ReadMe keeps 9 bilingual sections',
+  SUPPLIER_DB_READ_ME.length === 9 && SUPPLIER_DB_READ_ME.every((s) => s.english.length > 0 && s.arabic.length > 0)
+);
+check('database highlights keep 5 entries', SUPPLIER_DB_HIGHLIGHTS.length === 5);
+
+/* ------------------------------ global search ----------------------------- */
+
+const alexHits = searchOpsynta('Alexandria');
+check('global search finds the Alexandria location', alexHits.some((h) => h.kind === 'location' && h.title === 'Alexandria' && h.location?.lat === 31.2));
+check('global search ranks exact location title first', alexHits[0]?.title === 'Alexandria' && alexHits[0]?.target === 'globe');
+check('global search matches a port code (EGALY)', searchOpsynta('EGALY').some((h) => h.title === 'Alexandria'));
+check('global search finds a live intelligence record', searchOpsynta('Reefer').some((h) => h.kind === 'record' && h.recordId));
+check('global search finds a companies-directory entry', searchOpsynta('Egs').some((h) => h.kind === 'company' && h.target === 'companies'));
+check('global search finds fertilizer companies', searchOpsynta('Evergrow').some((h) => h.kind === 'fertilizer' && h.target === 'fertilizer'));
+check('global search finds the Egypt-linked Monband factory', searchOpsynta('Monband').some((h) => h.kind === 'supplier' && h.title.includes('Monband')));
+check('global search deduplicates the same title across datasets', (() => {
+  const hits = searchOpsynta('Evergrow');
+  return hits.filter((h) => h.title.toLowerCase() === 'evergrow').length <= 1;
+})());
+check('global search returns nothing for no match', searchOpsynta('zzzzqqqq').length === 0);
+check('global search requires at least 2 characters', searchOpsynta('E').length === 0);
+check('global search caps results', searchOpsynta('China', 50).length <= 50);
 
 /* ------------------------------ migrations -------------------------------- */
 

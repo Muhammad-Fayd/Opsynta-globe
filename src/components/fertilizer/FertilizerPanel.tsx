@@ -10,6 +10,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { FertClass, FertilizerCompany } from '../../data/fertilizer';
+import { PublicEvidenceSection } from './PublicEvidenceSection';
+import { SupplierDatabaseSection } from './SupplierDatabaseSection';
+import { SupplierResearchSection } from './SupplierResearchSection';
 import {
   ALL_FERTILIZER_COMPANIES,
   FERTILIZER_CARGO,
@@ -157,7 +160,15 @@ function FertCompanyCard({ company }: { company: FertilizerCompany }) {
   );
 }
 
-export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function FertilizerPanel({
+  open,
+  onClose,
+  highlightText,
+}: {
+  open: boolean;
+  onClose: () => void;
+  highlightText?: string;
+}) {
   const [query, setQuery] = useState('');
   const [bucket, setBucket] = useState<'all' | FertilizerCompany['bucket']>('all');
   const [classFilter, setClassFilter] = useState<'all' | FertClass>('all');
@@ -196,6 +207,28 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+
+  /* when opened from global header search, jump to the matching entry */
+  useEffect(() => {
+    if (!open || !highlightText) return;
+    const target = highlightText.toLowerCase().replace(/\s+/g, ' ').trim();
+    const timer = window.setTimeout(() => {
+      const candidates = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.fert-modal .company-head, .fert-modal .fert-supplier-head, .fert-modal tbody tr'
+        )
+      );
+      const match = candidates.find((el) =>
+        (el.textContent ?? '').toLowerCase().replace(/\s+/g, ' ').includes(target)
+      );
+      if (!match) return;
+      const container = match.closest('.company-card, .fert-supplier, tr');
+      (container ?? match).setAttribute('data-search-hit', 'true');
+      match.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      window.setTimeout(() => (container ?? match).removeAttribute('data-search-hit'), 4000);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [open, highlightText]);
 
   if (!open) return null;
 
@@ -746,6 +779,15 @@ export function FertilizerPanel({ open, onClose }: { open: boolean; onClose: () 
               Source: {FERTILIZER_BENCH_SOURCE_FILE} · {FERTILIZER_BENCH_SOURCE_URL}
             </p>
           </section>
+
+          {/* Research 2: public-evidence importer & buyer baseline */}
+          <PublicEvidenceSection />
+
+          {/* MAP / MKP Global Suppliers Database 2024-2026 (attached workbook) */}
+          <SupplierDatabaseSection />
+
+          {/* MAP / MKP supplier research (R1 + R2) */}
+          <SupplierResearchSection />
 
           {/* Sources */}
           <section className="rates-section">

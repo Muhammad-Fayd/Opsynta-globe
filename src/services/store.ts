@@ -605,6 +605,11 @@ class OpsyntaStore {
     return [...GAZETTEER, ...this.data.customLocations];
   }
 
+  /** Snapshot of the live intelligence records (for global search). */
+  allRecords(): IntelligenceRecord[] {
+    return [...this.data.records];
+  }
+
   locationById(id?: string): GazetteerEntry | undefined {
     if (!id) return undefined;
     return this.allLocations().find((l) => l.id === id) ?? GAZETTEER_BY_ID[id];

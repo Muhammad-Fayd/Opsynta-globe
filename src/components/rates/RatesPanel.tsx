@@ -126,7 +126,7 @@ function ProviderRow({ stat }: { stat: ProviderStat }) {
   );
 }
 
-export function RatesPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function RatesPanel({ open, onClose, initialQuery }: { open: boolean; onClose: () => void; initialQuery?: string }) {
   const data = useAppData();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | RateProviderType>('all');

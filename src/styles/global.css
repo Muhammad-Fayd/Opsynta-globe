@@ -308,6 +308,70 @@ input, textarea, select { font-family: inherit; }
 }
 .search-bar input::placeholder { color: var(--text-dim); font-weight: 400; }
 
+.search-wrap { position: relative; pointer-events: auto; }
+.search-clear {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  flex: none;
+}
+.search-clear:hover { color: #fff; }
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(380px, calc(100vw - 80px));
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 80;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 20, 33, 0.98);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  padding: 4px;
+}
+.search-hit {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: baseline;
+  text-align: left;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.search-hit:hover, .search-hit.active { background: rgba(61, 92, 254, 0.18); }
+.search-hit-kind {
+  grid-row: span 2;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warning);
+  border: 1px solid rgba(255, 176, 51, 0.35);
+  border-radius: 4px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.search-hit-title { font-size: 11.5px; font-weight: 500; color: #fff; overflow-wrap: anywhere; }
+.search-hit-sub { font-size: 9.5px; color: var(--text-faint); overflow-wrap: anywhere; }
+.search-empty { padding: 12px; font-size: 11px; color: var(--text-dim); text-align: center; }
+
+[data-search-hit='true'] {
+  outline: 1px solid var(--warning);
+  outline-offset: 2px;
+  background: rgba(255, 176, 51, 0.14);
+  border-radius: var(--radius-sm);
+}
+
 /* combined finance / KPI chips — surface-2 */
 .kpi-pills {
   display: flex;
@@ -2213,7 +2277,42 @@ input, textarea, select { font-family: inherit; }
 .fert-sources li:last-child { border-bottom: none; }
 .fert-sources a { font-size: 10.5px; color: var(--primary-hi); text-decoration: none; }
 .fert-sources a:hover { text-decoration: underline; }
+.fert-sources b { font-size: 10.5px; color: var(--primary-hi); font-weight: 500; }
 .fert-sources span { font-size: 9px; color: var(--text-faint); overflow-wrap: anywhere; }
+
+.fert-public-table { min-width: 640px; }
+.fert-public-table td b { color: #fff; font-weight: 500; }
+.fert-npv { font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-faint); }
+
+.fert-supplier-list { display: flex; flex-direction: column; gap: 7px; }
+.fert-supplier {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(18, 30, 46, 0.45);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fert-supplier-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fert-supplier-head b { font-size: 11.5px; color: #fff; font-weight: 500; }
+.fert-supplier .fert-reading { padding-left: 14px; }
+.fert-supplier .company-evidence { margin: 0; }
+.fert-questions {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.fert-evidence-links { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.fert-evidence-links a { font-size: 9px; color: var(--primary-hi); text-decoration: none; overflow-wrap: anywhere; }
+.fert-evidence-links a:hover { text-decoration: underline; }
+.fert-trade-table td { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .fert-origin-row { grid-template-columns: 64px 1fr 72px; }
@@ -2356,7 +2455,7 @@ input, textarea, select { font-family: inherit; }
 }
 
 @media (max-width: 560px) {
-  .search-bar { display: none; }
+  .hud-header { flex-wrap: wrap; height: 104px; align-content: flex-start; padding: 6px 10px 0; gap: 4px; }
   .header-brand { gap: 6px; }
   .brand-word { font-size: 14px; }
   .header-left { gap: 8px; }
@@ -2364,6 +2463,10 @@ input, textarea, select { font-family: inherit; }
   .header-title h1 { font-size: 18px; }
   .breadcrumb { display: none; }
   .crumb-extra { display: none; }
+  .header-center { order: 3; width: 100%; margin-left: 0; }
+  .search-bar { width: 100%; height: 30px; }
+  .search-results { width: calc(100vw - var(--rail-w) - 20px); left: 0; }
+  .view-toggles { top: 110px; }
   .zoom-cluster { bottom: 72px; }
   .modal { width: calc(100vw - 20px); }
   .qi-fab { bottom: 122px; }

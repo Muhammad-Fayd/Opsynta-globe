@@ -122,7 +122,7 @@ function CompanyCard({ company, rank }: { company: CompanyProfile; rank: number 
   );
 }
 
-export function CompaniesPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean; onClose: () => void; initialQuery?: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | CompanyCategoryId>('all');
   const [amOnly, setAmOnly] = useState(false);
@@ -156,7 +156,7 @@ export function CompaniesPanel({ open, onClose }: { open: boolean; onClose: () =
 
   useEffect(() => {
     if (!open) return;
-    setQuery('');
+    setQuery(initialQuery ?? '');
     setCategory('all');
     setAmOnly(false);
     setExpandedGroups(new Set());
