@@ -222,6 +222,7 @@ export function RouterPanel({
   const [reason, setReason] = useState('');
   const [deadline, setDeadline] = useState('');
   const [roomShipmentId, setRoomShipmentId] = useState<string | null>(null);
+  const [reqForm, setReqForm] = useState({ customer: '', origin: '', destination: '', cargo: '', equipment: '', scope: '' });
 
   useEffect(() => {
     if (open) {
@@ -332,6 +333,39 @@ export function RouterPanel({
           ) : tab === 'requests' ? (
             <section className="rates-section">
               <h3 className="mini-title">{t('navRecords')}</h3>
+              <div className="fert-context">
+                <b>{t('newRequest')}</b>
+                <p>{t('routerPrototypeNote')}</p>
+              </div>
+              <div className="router-room-form">
+                <input className="rates-search" value={reqForm.customer} onChange={(e) => setReqForm({ ...reqForm, customer: e.target.value })} placeholder={t('customerName')} aria-label={t('customerName')} />
+                <input className="rates-search" value={reqForm.origin} onChange={(e) => setReqForm({ ...reqForm, origin: e.target.value })} placeholder={t('originLabel')} aria-label={t('originLabel')} />
+                <input className="rates-search" value={reqForm.destination} onChange={(e) => setReqForm({ ...reqForm, destination: e.target.value })} placeholder={t('destinationLabel')} aria-label={t('destinationLabel')} />
+                <input className="rates-search" value={reqForm.cargo} onChange={(e) => setReqForm({ ...reqForm, cargo: e.target.value })} placeholder={t('cargoLabel')} aria-label={t('cargoLabel')} />
+                <input className="rates-search" value={reqForm.equipment} onChange={(e) => setReqForm({ ...reqForm, equipment: e.target.value })} placeholder={t('equipmentLabel')} aria-label={t('equipmentLabel')} />
+                <input className="rates-search" value={reqForm.scope} onChange={(e) => setReqForm({ ...reqForm, scope: e.target.value })} placeholder={t('serviceScopeLabel')} aria-label={t('serviceScopeLabel')} />
+                <button
+                  className="btn"
+                  onClick={() => {
+                    const created = routerStore.createRequest({
+                      customerName: reqForm.customer,
+                      originLabel: reqForm.origin,
+                      destinationLabel: reqForm.destination,
+                      cargo: reqForm.cargo,
+                      equipment: reqForm.equipment || undefined,
+                      serviceScope: reqForm.scope,
+                    });
+                    if (!created) {
+                      onNotify(t('requestIncomplete'), 'warn');
+                      return;
+                    }
+                    onNotify(`${t('requestCreated')} ${created.reference}`, 'ok');
+                    setReqForm({ customer: '', origin: '', destination: '', cargo: '', equipment: '', scope: '' });
+                  }}
+                >
+                  {t('createRequestBtn')}
+                </button>
+              </div>
               <div className="fert-supplier-list">
                 {data.requests.map((r) => (
                   <div className="fert-supplier" key={r.id}>

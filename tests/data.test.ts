@@ -676,7 +676,7 @@ check('premium pill copy is retired from the brand strings', !t('brandTitle').in
 
 {
   const fs = await import('node:fs');
-  const candidates = ['Opsynta Code/opsynta-globe', 'opsynta-globe', '.'];
+  const candidates = ['Router Code/router-globe', 'Opsynta Code/opsynta-globe', 'router-globe', 'opsynta-globe', '.'];
   const root = candidates.find((p) => fs.existsSync(`${p}/public/fonts/GoogleSans.ttf`)) ?? candidates[0];
   const css = fs.readFileSync(`${root}/src/styles/global.css`, 'utf8');
   const main = fs.readFileSync(`${root}/src/main.tsx`, 'utf8');
@@ -747,6 +747,25 @@ check('premium pill copy is retired from the brand strings', !t('brandTitle').in
     !!newShipment && routerStore.setLegStatus(newShipment.id, newShipment.legs[0].id, 'CONFIRMED') &&
       routerStore.shipment(newShipment.id)?.status === 'ACTIVE'
   );
+
+  const beforeReq = routerStore.requests().length;
+  const newReq = routerStore.createRequest({
+    customerName: 'Test customer',
+    originLabel: 'Qingdao',
+    destinationLabel: 'Alexandria',
+    cargo: 'Test cargo',
+    serviceScope: 'Port-to-port',
+  });
+  check('createRequest adds a non-demo submitted request with resolved endpoints', !!newReq && routerStore.requests().length === beforeReq + 1 && newReq.status === 'SUBMITTED' && newReq.isDemo === false && newReq.polId === 'CNTAO' && newReq.podId === 'EGALY');
+  const unresolvedReq = routerStore.createRequest({
+    customerName: 'Test customer 2',
+    originLabel: 'Nowhereville',
+    destinationLabel: 'Alexandria',
+    cargo: 'Test cargo 2',
+    serviceScope: 'Port-to-port',
+  });
+  check('unresolved endpoints stay NEEDS_INFO without invented coordinates', !!unresolvedReq && unresolvedReq.status === 'NEEDS_INFO' && unresolvedReq.polId === undefined && unresolvedReq.podId === 'EGALY');
+  check('incomplete request is rejected', routerStore.createRequest({ customerName: '', originLabel: 'Qingdao', destinationLabel: 'Alexandria', cargo: 'X', serviceScope: 'Y' }) === undefined);
 
   const roomId = routerStore.shipments()[0].id;
   check('internal room message is stored separately', routerStore.addMessage(roomId, 'internal', 'Internal test note') &&

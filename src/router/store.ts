@@ -343,6 +343,49 @@ class RouterStore {
     return this.data.requests.find((r) => r.id === id);
   }
 
+  /**
+   * Create a customer shipment request (local prototype intake).
+   * Endpoints resolve only on exact gazetteer matches; unresolved labels
+   * stay text-only and are flagged for ops follow-up — never guessed.
+   */
+  createRequest(input: {
+    customerName: string;
+    originLabel: string;
+    destinationLabel: string;
+    cargo: string;
+    equipment?: string;
+    serviceScope: string;
+    readyDate?: string;
+    notes?: string;
+  }): ShipmentRequest | undefined {
+    const customerName = input.customerName.trim();
+    const originLabel = input.originLabel.trim();
+    const destinationLabel = input.destinationLabel.trim();
+    const cargo = input.cargo.trim();
+    if (!customerName || !originLabel || !destinationLabel || !cargo) return undefined;
+    const pol = matchGazetteerLocation(originLabel);
+    const pod = matchGazetteerLocation(destinationLabel);
+    const request: ShipmentRequest = {
+      id: uid('req'),
+      reference: `REQ-${Date.now().toString(36).toUpperCase()}`,
+      customerName,
+      originLabel,
+      destinationLabel,
+      polId: pol?.id,
+      podId: pod?.id,
+      cargo,
+      equipment: input.equipment?.trim() || undefined,
+      serviceScope: input.serviceScope.trim() || 'To be qualified',
+      readyDate: input.readyDate || undefined,
+      status: pol && pod ? 'SUBMITTED' : 'NEEDS_INFO',
+      notes: input.notes?.trim() || (!pol || !pod ? 'Endpoint location needs verification (no exact gazetteer match).' : undefined),
+      isDemo: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.commit({ requests: [request, ...this.data.requests] });
+    return request;
+  }
+
   setRequestStatus(id: string, status: RouterRequestStatus): boolean {
     if (!this.request(id)) return false;
     this.commit({ requests: this.data.requests.map((r) => (r.id === id ? { ...r, status } : r)) });

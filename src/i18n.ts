@@ -200,6 +200,16 @@ export const UI = {
   roomInternal: { en: 'Internal', ar: 'داخلي' },
   roomParticipants: { en: 'Participants', ar: 'المشاركون' },
   markTaskDone: { en: 'Mark done', ar: 'تعليم كمكتمل' },
+  newRequest: { en: 'New shipment request', ar: 'طلب شحن جديد' },
+  customerName: { en: 'Customer name', ar: 'اسم العميل' },
+  originLabel: { en: 'Origin', ar: 'المنشأ' },
+  destinationLabel: { en: 'Destination', ar: 'الوجهة' },
+  cargoLabel: { en: 'Cargo', ar: 'البضاعة' },
+  equipmentLabel: { en: 'Equipment (optional)', ar: 'المعدات (اختياري)' },
+  serviceScopeLabel: { en: 'Service scope', ar: 'نطاق الخدمة' },
+  createRequestBtn: { en: 'Submit request to ROUTER', ar: 'تقديم الطلب إلى روتر' },
+  requestCreated: { en: 'Request submitted to ROUTER.', ar: 'تم تقديم الطلب إلى روتر.' },
+  requestIncomplete: { en: 'Fill customer, origin, destination and cargo first.', ar: 'املأ العميل والمنشأ والوجهة والبضاعة أولًا.' },
 
   /* quick input */
   addIntelTitle: { en: 'Add intelligence', ar: 'إضافة معلومة' },
