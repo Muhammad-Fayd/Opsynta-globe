@@ -26,7 +26,7 @@ function scoreLabel(c: CompanyProfile): string {
   if (c.fitSource === 'am_assessment') {
     return `AM internal score${c.amWave ? ` · ${c.amWave}` : ''}`;
   }
-  return 'Opsynta estimate';
+  return 'ROUTER estimate';
 }
 
 function CompanyCard({ company, rank }: { company: CompanyProfile; rank: number }) {
@@ -281,7 +281,7 @@ export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean;
         <div className="modal-foot">
           <span className="rates-foot-note">
             Ranking measures fit with AM’s services, not size or revenue. AM internal scores come from the Food Africa
-            &amp; Interpack prospect assessment; other scores are Opsynta estimates from a documented rubric and are not
+            &amp; Interpack prospect assessment; other scores are ROUTER estimates from a documented rubric and are not
             verified probabilities. Regulatory authorities and brand principals named only as market players are not
             counted as company prospects. Contact details come from the documents or the official sites listed on
             each card. Confirm contacts and current activity directly before outreach.

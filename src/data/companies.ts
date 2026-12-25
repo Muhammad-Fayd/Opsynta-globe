@@ -156,7 +156,7 @@ export const COMPANY_CATEGORIES: CompanyCategory[] = [
 ];
 
 const AM_NOTE = 'Scored in AM’s internal prospect assessment; the document does not state an independent verification level.';
-const EST_NOTE = 'Opsynta estimate from the documented rubric - not a verified probability.';
+const EST_NOTE = 'ROUTER estimate from the documented rubric - not a verified probability.';
 
 export const COMPANIES: CompanyProfile[] = [
   /* ===================== Agricultural produce & fresh exports ===================== */

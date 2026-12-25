@@ -82,7 +82,7 @@ export function buildPartnerCandidates(): PartnerCandidate[] {
       categoryLabel: COMPANY_CATEGORIES.find((cat) => cat.id === c.category)?.label ?? c.category,
       locationLabel: c.location ?? 'Location not stated',
       services: [c.entityType, c.products].filter(Boolean).join(' · '),
-      verification: c.fitSource === 'am_assessment' ? 'AM assessed' : 'Opsynta estimate',
+      verification: c.fitSource === 'am_assessment' ? 'AM assessed' : 'ROUTER estimate',
       matchedLocationId: matched?.id,
       matchedLocationName: matched?.name,
     };
