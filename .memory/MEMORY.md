@@ -13,6 +13,7 @@ Phase 1 من OPSYNTA Global Globe: داشبورد ذكاء لوجستي عالم
 - التشغيل: `npm run dev` على بورت 3000، والبناء `npm run build`
 - متغيرات بيئة خادم اختيارية لاستخراج LLM (أسماء بس، قيم ممنوعة في الذاكرة): `OPSYNTA_LLM_API_KEY` أو بديلها و `OPSYNTA_LLM_BASE_URL` و `OPSYNTA_LLM_MODEL` و `OPSYNTA_LLM_TIMEOUT_MS` و `OPSYNTA_FETCH_ALLOWLIST`
 - يوجد فولدر `tests\` وريبو Git محلي — محتويات الاختبارات وحالة الريموت محتاجة تأكيد بفحص فعلي
+- تدقيق 2026-12-25: checkpoint محلي `audit-checkpoint-2026-12-25` على `222545e` (مش مدفوع)، وشغل تحويل ROUTER على فرع محلي `router-transformation` (Pass 1 إعادة تسمية واجهة بس)، والخطة الكاملة في `docs/AUDIT_ROUTER_MIGRATION_PLAN.md`. الـ `main` والريموت والموقع المنشور متلمسوش — الدمج/الدفع/النشر محتاج موافقة صريحة. مفيش DB/Auth/Router فعلي في الكود (localStorage + state panels + أحداث `opsynta:*` داخلية) — دي فجوات Pass 2+ الموثقة.
 
 ## قرارات ومبادئ تنفيذية
 - الـ Globe يعرض المعلومات وميمتلكش بيانات الشغل (البيانات للشبكة/الدليل لاحقًا).

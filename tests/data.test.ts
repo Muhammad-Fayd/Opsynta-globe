@@ -661,13 +661,15 @@ const uiKeys = Object.keys(UI) as (keyof typeof UI)[];
 check('localisation has 100+ UI keys', uiKeys.length >= 100);
 check('every UI key has English and Arabic text', uiKeys.every((k) => !!UI[k].en.trim() && !!UI[k].ar.trim()));
 check('default UI language is English', getLang() === 'en');
-check('t returns English by default', t('globalView') === 'Global View');
+check('t returns English by default', t('globalView') === 'Overview');
 setLang('ar');
 check('setLang switches to Arabic', getLang() === 'ar');
-check('t returns Arabic after switching', t('globalView') === 'العرض العالمي' && t('navFertilizer') === 'واردات الأسمدة');
+check('t returns Arabic after switching', t('globalView') === 'النظرة التشغيلية' && t('navFertilizer') === 'واردات الأسمدة');
 check('t substitutes variables', t('noSearchMatch', { q: 'Cairo' }) === 'لا توجد نتائج لـ «Cairo».');
 setLang('en');
-check('setLang switches back to English', getLang() === 'en' && t('globalView') === 'Global View');
+check('setLang switches back to English', getLang() === 'en' && t('globalView') === 'Overview');
+check('brand is ROUTER in both languages', t('brand') === 'ROUTER' && UI.brand.ar === 'روتر');
+check('premium pill copy is retired from the brand strings', !t('brandTitle').includes('Opsynta') && !t('premiumHint').includes('Opsynta'));
 
 /* --------------------------- Google Sans font ------------------------------ */
 

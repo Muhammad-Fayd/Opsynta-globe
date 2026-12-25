@@ -1,9 +1,15 @@
-# OPSYNTA Global Globe — Phase 1
+# ROUTER — The Neutral Operating Network for Freight
 
-Interactive Global Logistics Intelligence Dashboard: a standalone 3D Earth globe
-visualising active shipments and destinations, shipping routes, country-level
-intelligence and maritime events — with a Quick Intelligence Input workflow for feeding
-it information.
+> Formerly OPSYNTA Global Globe. The transformation is incremental and in
+> progress on branch `router-transformation`; see
+> [`docs/AUDIT_ROUTER_MIGRATION_PLAN.md`](./docs/AUDIT_ROUTER_MIGRATION_PLAN.md).
+
+A standalone 3D Earth globe visualising shipments and destinations, shipping
+routes, country-level intelligence and maritime events — with a Quick
+Intelligence Input workflow for feeding it information. ROUTER operations
+context: a closed freight intelligence network where ROUTER manages the
+process, parties retain their responsibilities, and every authorized action
+leaves a record.
 
 The UI follows the approved **Logistics Dashboard Design System — Theme B (Departments)**.
 The palette, typography, layout rules and the pinned globe look are documented in

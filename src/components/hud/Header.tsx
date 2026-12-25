@@ -292,17 +292,6 @@ export function Header({
           {lang === 'en' ? 'عربي' : 'EN'}
         </button>
 
-        <button
-          className="premium-pill"
-          title={t('premium')}
-          onClick={() => onNotify(t('premiumHint'), 'ok')}
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="m12 2 2.6 6.3L21 11l-6.4 2.7L12 20l-2.6-6.3L3 11l6.4-2.7z" />
-          </svg>
-          <span>{t('premium')}</span>
-        </button>
-
         <div className="avatar-wrap" ref={menuRef}>
           <button
             className={`avatar-chip ${menuOpen ? 'open' : ''}`}

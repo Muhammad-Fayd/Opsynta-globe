@@ -33,12 +33,12 @@ export type UiKey = keyof typeof UI;
 
 export const UI = {
   /* brand & navigation */
-  brand: { en: 'Opsynta', ar: 'أوبسنتا' },
-  brandTitle: { en: 'Opsynta — Global Logistics Intelligence', ar: 'أوبسنتا — استخبارات اللوجستيات العالمية' },
-  navGlobal: { en: 'Global view', ar: 'العرض العالمي' },
-  navRecords: { en: 'Records', ar: 'السجلات' },
-  navRates: { en: 'Freight rates', ar: 'أسعار الشحن' },
-  navCompanies: { en: 'Companies & customers', ar: 'الشركات والعملاء' },
+  brand: { en: 'ROUTER', ar: 'روتر' },
+  brandTitle: { en: 'ROUTER — The Neutral Operating Network for Freight', ar: 'روتر — شبكة التشغيل المحايدة للشحن' },
+  navGlobal: { en: 'Overview', ar: 'نظرة تشغيلية' },
+  navRecords: { en: 'Requests', ar: 'الطلبات' },
+  navRates: { en: 'Rates & quotes', ar: 'الأسعار والعروض' },
+  navCompanies: { en: 'Partners & customers', ar: 'الشركاء والعملاء' },
   navFertilizer: { en: 'Fertilizer imports', ar: 'واردات الأسمدة' },
   navInput: { en: 'Add intelligence (text, link, PDF)', ar: 'إضافة معلومة (نص، رابط، PDF)' },
   navExport: { en: 'Export all records as JSON', ar: 'تصدير كل السجلات بصيغة JSON' },
@@ -46,19 +46,19 @@ export const UI = {
   backGlobal: { en: 'Back to the global view', ar: 'العودة للعرض العالمي' },
 
   /* header */
-  globalView: { en: 'Global View', ar: 'العرض العالمي' },
-  crumbMap: { en: 'Map', ar: 'الخريطة' },
+  globalView: { en: 'Overview', ar: 'النظرة التشغيلية' },
+  crumbMap: { en: 'Operations', ar: 'العمليات' },
   crumbStatus: { en: 'Status', ar: 'الحالة' },
   liveStatus: { en: 'Live status', ar: 'الحالة المباشرة' },
   searchPlaceholder: { en: 'Search ports, records, companies…', ar: 'ابحث عن ميناء، سجل، شركة…' },
-  searchAria: { en: 'Search Opsynta', ar: 'البحث في أوبسنتا' },
+  searchAria: { en: 'Search ROUTER', ar: 'البحث في روتر' },
   clearSearch: { en: 'Clear search', ar: 'مسح البحث' },
   noSearchMatch: { en: 'No match for “{q}”.', ar: 'لا توجد نتائج لـ «{q}».' },
   focusingOn: { en: 'Focusing on', ar: 'التركيز على' },
-  shipments: { en: 'Shipments', ar: 'الشحنات' },
-  alerts: { en: 'Alerts', ar: 'التنبيهات' },
+  shipments: { en: 'Active shipments', ar: 'شحنات نشطة' },
+  alerts: { en: 'Critical alerts', ar: 'تنبيهات حرجة' },
   premium: { en: 'PREMIUM', ar: 'بريميوم' },
-  premiumHint: { en: 'Opsynta Premium workspace — this prototype runs locally.', ar: 'مساحة أوبسنتا بريميوم — هذه النسخة تعمل محليًا.' },
+  premiumHint: { en: 'ROUTER operations workspace — this prototype runs locally.', ar: 'مساحة عمليات روتر — هذه النسخة تعمل محليًا.' },
   operatorMenu: { en: 'Operator menu', ar: 'قائمة المشغّل' },
   opsTeam: { en: 'Ops Team', ar: 'فريق العمليات' },
   localOperator: { en: 'Local operator · offline data', ar: 'مشغّل محلي · بيانات دون اتصال' },
@@ -123,12 +123,12 @@ export const UI = {
   runCommand: { en: 'RUN', ar: 'تنفيذ' },
 
   /* panels */
-  ratesTitle: { en: 'Freight rates', ar: 'أسعار الشحن' },
+  ratesTitle: { en: 'Rates & quotes', ar: 'الأسعار والعروض' },
   ratesSub: { en: 'Comparable lane quotes from approved intelligence records', ar: 'عروض قابلة للمقارنة من السجلات المعتمدة' },
   ratesSearch: { en: 'Search provider, lane or rate…', ar: 'ابحث عن مورّد أو مسار أو سعر…' },
   allProviderTypes: { en: 'All provider types', ar: 'كل أنواع المورّدين' },
   comparableOnly: { en: 'Comparable lanes only', ar: 'المسارات القابلة للمقارنة فقط' },
-  companiesTitle: { en: 'Companies & customers', ar: 'الشركات والعملاء' },
+  companiesTitle: { en: 'Partners & customers', ar: 'الشركاء والعملاء' },
   companiesSub: { en: 'Ranked by likelihood of working with AM — not by company size', ar: 'مرتّبة حسب احتمالية العمل مع AM — لا حسب حجم الشركة' },
   companiesSearch: { en: 'Search company, activity, location or contact…', ar: 'ابحث عن شركة أو نشاط أو موقع أو اتصال…' },
   allSections: { en: 'All sections', ar: 'كل الأقسام' },
@@ -145,7 +145,7 @@ export const UI = {
   closePanel: { en: 'Close', ar: 'إغلاق' },
 
   /* records panel */
-  recordsTitle: { en: 'Intelligence records', ar: 'سجلات المعلومات' },
+  recordsTitle: { en: 'Requests & records', ar: 'الطلبات والسجلات' },
   closeRecords: { en: 'Close records', ar: 'إغلاق السجلات' },
   restoreDemo: { en: 'RESTORE DEMO', ar: 'استعادة البيانات التجريبية' },
   clearAll: { en: 'CLEAR ALL', ar: 'مسح الكل' },

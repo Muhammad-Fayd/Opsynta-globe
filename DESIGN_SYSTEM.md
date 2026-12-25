@@ -1,4 +1,8 @@
-# Opsynta Globe — Locked Design System (Theme B · Departments)
+# ROUTER Globe — Locked Design System (Theme B · Departments)
+
+> Product rebrand (explicit owner instruction, 2026-12-25): OPSYNTA → ROUTER
+> ("The Neutral Operating Network for Freight"). Layout, palette and globe
+> rendering stay pinned; see `docs/AUDIT_ROUTER_MIGRATION_PLAN.md`.
 
 This file pins the approved visual style so future edits do not drift. The single source
 of truth in code is `src/styles/global.css` (design tokens in `:root`) and
