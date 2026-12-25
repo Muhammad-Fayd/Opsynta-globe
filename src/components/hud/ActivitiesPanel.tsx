@@ -8,6 +8,7 @@
 
 import { useMemo } from 'react';
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import { store } from '../../services/store';
 import { CATEGORY_LABEL, type IntelCategory } from '../../types';
 
@@ -77,6 +78,7 @@ function compact(n: number): string {
 }
 
 export function ActivitiesPanel({ onOpenRecords }: { onOpenRecords: () => void }) {
+  const t = useT();
   const data = useAppData();
 
   const model = useMemo(() => {
@@ -133,8 +135,8 @@ export function ActivitiesPanel({ onOpenRecords }: { onOpenRecords: () => void }
       {/* total records + area chart */}
       <div className="order-card">
         <div className="order-head">
-          <span className="order-k">Total records</span>
-          <button className="icon-ghost" onClick={onOpenRecords} title="Open the records panel" aria-label="Open records">
+          <span className="order-k">{t('totalRecords')}</span>
+          <button className="icon-ghost" onClick={onOpenRecords} title={t('recordsPanel')} aria-label={t('navRecords')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />
               <line x1="12" y1="11" x2="12" y2="16" />
@@ -176,10 +178,10 @@ export function ActivitiesPanel({ onOpenRecords }: { onOpenRecords: () => void }
       <div className="bar-card">
         <div className="bar-head">
           <div>
-            <h2 className="bar-title">Intelligence</h2>
-            <div className="bar-sub">Share by category</div>
+            <h2 className="bar-title">{t('intelligence')}</h2>
+            <div className="bar-sub">{t('shareByCategory')}</div>
           </div>
-          <button className="icon-ghost" onClick={onOpenRecords} title="Open the records panel" aria-label="Open records">
+          <button className="icon-ghost" onClick={onOpenRecords} title={t('recordsPanel')} aria-label={t('navRecords')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 17 17 7" />
               <path d="M8 7h9v9" />
@@ -188,7 +190,7 @@ export function ActivitiesPanel({ onOpenRecords }: { onOpenRecords: () => void }
         </div>
 
         {model.categories.length === 0 ? (
-          <div className="bar-empty">No approved intelligence yet — add a record to populate the globe.</div>
+          <div className="bar-empty">{t('noApprovedIntel')}</div>
         ) : (
           <>
             <div className="bar-chart">

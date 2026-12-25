@@ -15,20 +15,21 @@ import { CATEGORY_LABEL, RATE_PROVIDER_LABEL, STATUS_LABEL, VERIFICATION_LABEL }
 import { missingCriticalFields } from '../../services/validation';
 import { store } from '../../services/store';
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import { sound } from '../../audio/sound';
 import { findGazetteer } from '../../data/gazetteer';
 
 type Filter = RecordStatus | 'all' | 'demo';
 
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'approved', label: 'Approved' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'needs_location', label: 'Needs location' },
-  { key: 'needs_info', label: 'Needs info' },
-  { key: 'archived', label: 'Archived' },
-  { key: 'rejected', label: 'Rejected' },
-  { key: 'demo', label: 'Demo data' },
+const FILTER_KEYS: { key: Filter; label: import('../../i18n').UiKey }[] = [
+  { key: 'all', label: 'filterAll' },
+  { key: 'approved', label: 'filterApproved' },
+  { key: 'pending', label: 'filterPending' },
+  { key: 'needs_location', label: 'filterNeedsLocation' },
+  { key: 'needs_info', label: 'filterNeedsInfo' },
+  { key: 'archived', label: 'filterArchived' },
+  { key: 'rejected', label: 'filterRejected' },
+  { key: 'demo', label: 'filterDemo' },
 ];
 
 export function RecordsPanel({
@@ -44,6 +45,7 @@ export function RecordsPanel({
   initialFilter?: Filter;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
+  const t = useT();
   const data = useAppData();
   const [filter, setFilter] = useState<Filter>(initialFilter ?? 'all');
   const [expanded, setExpanded] = useState<Set<string>>(new Set(focusRecordId ? [focusRecordId] : []));
@@ -85,8 +87,8 @@ export function RecordsPanel({
     <div className={`records-rail ${open ? 'open' : ''}`}>
       <div className="records-head">
         <div className="records-head-top">
-          <h2>Intelligence records</h2>
-          <button className="close-x" onClick={onClose} aria-label="Close records">
+          <h2>{t('recordsTitle')}</h2>
+          <button className="close-x" onClick={onClose} aria-label={t('closeRecords')}>
             ×
           </button>
         </div>
@@ -98,7 +100,7 @@ export function RecordsPanel({
               onNotify(n > 0 ? `${n} demo record(s) restored.` : 'Demo records already present.', 'ok');
             }}
           >
-            RESTORE DEMO
+            {t('restoreDemo')}
           </button>
           <button
             className="btn btn-reject"
@@ -108,15 +110,15 @@ export function RecordsPanel({
               onNotify('All records cleared. Use RESTORE DEMO to re-seed the demo dataset.', 'ok');
             }}
           >
-            CLEAR ALL
+            {t('clearAll')}
           </button>
         </div>
       </div>
 
       <div className="records-filters">
-        {FILTERS.map((f) => (
+        {FILTER_KEYS.map((f) => (
           <button key={f.key} className={`filter-chip ${filter === f.key ? 'active' : ''}`} onClick={() => setFilter(f.key)}>
-            {f.label}
+            {t(f.label)}
             <span className="n">{counts[f.key] ?? 0}</span>
           </button>
         ))}

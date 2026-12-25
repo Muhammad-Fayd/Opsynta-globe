@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import { store } from '../../services/store';
 
 function DonutRing({ pct, color, label }: { pct: number; color: string; label: string }) {
@@ -39,6 +40,7 @@ function DonutRing({ pct, color, label }: { pct: number; color: string; label: s
 }
 
 export function TransitFloat() {
+  const t = useT();
   const data = useAppData();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
@@ -151,7 +153,7 @@ export function TransitFloat() {
       <div className="transit-callout" ref={cardRef}>
         <div className="callout-head">
           <i className="callout-dot" />
-          <span>Shipments in the way</span>
+          <span>{t('shipmentsInWay')}</span>
           <span className="callout-info" title="Approved shipment records currently in transit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />

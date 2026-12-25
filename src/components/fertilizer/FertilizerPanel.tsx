@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { useT } from '../../hooks/useLang';
 import type { FertClass, FertilizerCompany } from '../../data/fertilizer';
 import { PublicEvidenceSection } from './PublicEvidenceSection';
 import { SupplierDatabaseSection } from './SupplierDatabaseSection';
@@ -169,6 +170,7 @@ export function FertilizerPanel({
   onClose: () => void;
   highlightText?: string;
 }) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [bucket, setBucket] = useState<'all' | FertilizerCompany['bucket']>('all');
   const [classFilter, setClassFilter] = useState<'all' | FertClass>('all');
@@ -242,18 +244,15 @@ export function FertilizerPanel({
         className="modal companies-modal fert-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Fertilizer imports"
+        aria-label={t('fertilizerTitle')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
           <div>
-            <h2>Fertilizer imports</h2>
-            <div className="sub">
-              Egypt fertilizer import map for AM Logistics: factories, suppliers, importing companies, origins and
-              ports. Classifications and data gaps are preserved exactly as researched.
-            </div>
+            <h2>{t('fertilizerTitle')}</h2>
+            <div className="sub">{t('fertilizerSub')}</div>
           </div>
-          <button className="close-x" onClick={onClose} aria-label="Close fertilizer imports">
+          <button className="close-x" onClick={onClose} aria-label={`${t('closePanel')} ${t('fertilizerTitle')}`}>
             ×
           </button>
         </div>
@@ -263,8 +262,8 @@ export function FertilizerPanel({
             className="rates-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search company, product, location or evidence…"
-            aria-label="Search fertilizer companies"
+            placeholder={t('fertilizerSearch')}
+            aria-label={t('fertilizerSearch')}
           />
           <select
             className="rates-select"
@@ -272,7 +271,7 @@ export function FertilizerPanel({
             onChange={(e) => setBucket(e.target.value as 'all' | FertilizerCompany['bucket'])}
             aria-label="Filter by company group"
           >
-            <option value="all">All company groups</option>
+            <option value="all">{t('allGroups')}</option>
             {FERT_BUCKETS.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.label}
@@ -285,7 +284,7 @@ export function FertilizerPanel({
             onChange={(e) => setClassFilter(e.target.value as 'all' | FertClass)}
             aria-label="Filter by evidence class"
           >
-            <option value="all">All classes</option>
+            <option value="all">{t('allClasses')}</option>
             {FERT_CLASS_ORDER.map((c) => (
               <option key={c} value={c}>
                 {FERT_CLASS_LABEL[c]}

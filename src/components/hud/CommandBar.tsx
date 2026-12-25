@@ -5,6 +5,7 @@
  */
 
 import { useState } from 'react';
+import { useT } from '../../hooks/useLang';
 import { runCommand } from '../../commands/commandParser';
 import { store } from '../../services/store';
 import type { IntelligenceRecord } from '../../types';
@@ -17,6 +18,7 @@ export function CommandBar({
   onUiAction: (ui: { openRecords?: boolean; filter?: string; focusRecordId?: string; openHelp?: boolean }) => void;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
+  const t = useT();
   const [value, setValue] = useState('');
   const [picker, setPicker] = useState<{ command: string; matches: IntelligenceRecord[] } | null>(null);
 
@@ -61,7 +63,7 @@ export function CommandBar({
           <div className="modal" style={{ width: 'min(560px, calc(100vw - 40px))' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <h2>Which record do you mean?</h2>
+                <h2>{t('whichRecord')}</h2>
                 <div className="sub">{picker.matches.length} records match — pick one to continue. Nothing is changed until you choose.</div>
               </div>
             </div>
@@ -100,7 +102,7 @@ export function CommandBar({
         </svg>
         <input
           className="command-input"
-          placeholder="Command the globe — e.g. “remove the Hormuz alert”"
+          placeholder={t('commandPlaceholder')}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {

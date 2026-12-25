@@ -10,6 +10,7 @@
 
 import { useMemo, useState } from 'react';
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import { store } from '../../services/store';
 
 const RANGES = [
@@ -92,6 +93,7 @@ function statusOf(r: { payload: unknown }): string {
 }
 
 export function StatColumn() {
+  const t = useT();
   const data = useAppData();
   const [rangeIdx, setRangeIdx] = useState(0);
 
@@ -139,8 +141,8 @@ export function StatColumn() {
       {/* total card with sparkline */}
       <div className="spark-card">
         <div className="spark-card-head">
-          <span className="spark-k">Total</span>
-          <button className="range-chip" onClick={cycleRange} title="Change the reporting range">
+          <span className="spark-k">{t('statTotal')}</span>
+          <button className="range-chip" onClick={cycleRange} title={t('changeRange')}>
             {range.label}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="6 9 12 15 18 9" />
@@ -165,7 +167,7 @@ export function StatColumn() {
             </svg>
           </span>
           <span className="status-copy">
-            <span className="status-k">On the way</span>
+            <span className="status-k">{t('onTheWay')}</span>
             <span className="status-v">{compact(model.inTransit)}</span>
           </span>
         </div>
@@ -178,7 +180,7 @@ export function StatColumn() {
             </svg>
           </span>
           <span className="status-copy">
-            <span className="status-k">Delivered</span>
+            <span className="status-k">{t('delivered')}</span>
             <span className="status-v">{compact(model.delivered)}</span>
           </span>
         </div>
@@ -192,7 +194,7 @@ export function StatColumn() {
             </svg>
           </span>
           <span className="status-copy">
-            <span className="status-k">Waiting</span>
+            <span className="status-k">{t('waiting')}</span>
             <span className="status-v">{compact(model.waiting)}</span>
           </span>
         </div>
@@ -200,10 +202,10 @@ export function StatColumn() {
 
       {/* bottom-left monthly / yearly block */}
       <div className="ship-stats">
-        <div className="micro-label">Shipments</div>
+        <div className="micro-label">{t('shipments')}</div>
 
         <div className="ship-period">
-          <div className="ship-period-k">Monthly</div>
+          <div className="ship-period-k">{t('monthly')}</div>
           <div className="ship-period-v">
             {model.monthly.toLocaleString('en-US')}
             <span className={`delta ${model.monthlyPrev === 0 && model.monthly > 0 ? 'delta-new' : ''}`}>
@@ -213,13 +215,13 @@ export function StatColumn() {
               {delta(model.monthly, model.monthlyPrev)}
             </span>
           </div>
-          <div className="ship-period-sub">Compared to {model.monthlyPrev.toLocaleString('en-US')} last month</div>
+          <div className="ship-period-sub">{t('comparedTo')} {model.monthlyPrev.toLocaleString('en-US')} {t('lastMonth')}</div>
         </div>
 
         <div className="ship-divider" />
 
         <div className="ship-period">
-          <div className="ship-period-k">Yearly</div>
+          <div className="ship-period-k">{t('yearly')}</div>
           <div className="ship-period-v">
             {model.yearly.toLocaleString('en-US')}
             <span className={`delta ${model.yearlyPrev === 0 && model.yearly > 0 ? 'delta-new' : ''}`}>
@@ -229,7 +231,7 @@ export function StatColumn() {
               {delta(model.yearly, model.yearlyPrev)}
             </span>
           </div>
-          <div className="ship-period-sub">Compared to {model.yearlyPrev.toLocaleString('en-US')} last year</div>
+          <div className="ship-period-sub">{t('comparedTo')} {model.yearlyPrev.toLocaleString('en-US')} {t('lastYear')}</div>
         </div>
       </div>
     </div>

@@ -23,6 +23,7 @@ import { RatesPanel } from './components/rates/RatesPanel';
 import { CompaniesPanel } from './components/companies/CompaniesPanel';
 import { FertilizerPanel } from './components/fertilizer/FertilizerPanel';
 import { sound } from './audio/sound';
+import { useT } from './hooks/useLang';
 import type { SearchHit } from './services/globalSearch';
 import { store } from './services/store';
 import { useUndoStack } from './hooks/useStore';
@@ -34,6 +35,7 @@ interface Notice {
 }
 
 export default function App() {
+  const t = useT();
   const [soundOn, setSoundOn] = useState(sound.enabled);
   const [mode, setMode] = useState<ViewMode>('3d');
   const [recordsOpen, setRecordsOpen] = useState(false);
@@ -111,7 +113,7 @@ export default function App() {
           detail: { lat: hit.location.lat, lng: hit.location.lng, label: hit.location.name },
         })
       );
-      notify(`Focusing on ${hit.location.name}.`, 'ok');
+      notify(`${t('focusingOn')} ${hit.location.name}.`, 'ok');
       return;
     }
     if (hit.target === 'records') {
@@ -133,7 +135,7 @@ export default function App() {
     setPanelQuery('');
     setFertHighlight(hit.title);
     setFertilizerOpen(true);
-  }, [notify]);
+  }, [notify, t]);
 
   /* command-bar UI actions */
   const handleUiAction = useCallback((ui: { openRecords?: boolean; filter?: string; focusRecordId?: string; openRates?: boolean; openCompanies?: boolean; openFertilizer?: boolean }) => {

@@ -75,6 +75,7 @@ import type { IntelligenceRecord, RateProviderType } from '../src/types';
 import { STATUS_LABEL } from '../src/types';
 import { GAZETTEER } from '../src/data/gazetteer';
 import { searchOpsynta } from '../src/services/globalSearch';
+import { UI, getLang, setLang, t } from '../src/i18n';
 
 let pass = 0;
 let fail = 0;
@@ -653,6 +654,35 @@ check('global search deduplicates the same title across datasets', (() => {
 check('global search returns nothing for no match', searchOpsynta('zzzzqqqq').length === 0);
 check('global search requires at least 2 characters', searchOpsynta('E').length === 0);
 check('global search caps results', searchOpsynta('China', 50).length <= 50);
+
+/* --------------------------- Arabic / English UI -------------------------- */
+
+const uiKeys = Object.keys(UI) as (keyof typeof UI)[];
+check('localisation has 100+ UI keys', uiKeys.length >= 100);
+check('every UI key has English and Arabic text', uiKeys.every((k) => !!UI[k].en.trim() && !!UI[k].ar.trim()));
+check('default UI language is English', getLang() === 'en');
+check('t returns English by default', t('globalView') === 'Global View');
+setLang('ar');
+check('setLang switches to Arabic', getLang() === 'ar');
+check('t returns Arabic after switching', t('globalView') === 'العرض العالمي' && t('navFertilizer') === 'واردات الأسمدة');
+check('t substitutes variables', t('noSearchMatch', { q: 'Cairo' }) === 'لا توجد نتائج لـ «Cairo».');
+setLang('en');
+check('setLang switches back to English', getLang() === 'en' && t('globalView') === 'Global View');
+
+/* --------------------------- Google Sans font ------------------------------ */
+
+{
+  const fs = await import('node:fs');
+  const candidates = ['Opsynta Code/opsynta-globe', 'opsynta-globe', '.'];
+  const root = candidates.find((p) => fs.existsSync(`${p}/public/fonts/GoogleSans.ttf`)) ?? candidates[0];
+  const css = fs.readFileSync(`${root}/src/styles/global.css`, 'utf8');
+  const main = fs.readFileSync(`${root}/src/main.tsx`, 'utf8');
+  check('Google Sans font file is bundled in public/fonts', fs.existsSync(`${root}/public/fonts/GoogleSans.ttf`) && fs.statSync(`${root}/public/fonts/GoogleSans.ttf`).size > 1_000_000);
+  check('@font-face declares Google Sans from the bundled file', css.includes("font-family: 'Google Sans'") && css.includes("/fonts/GoogleSans.ttf"));
+  check('--font stack starts with Google Sans', /--font:\s*'Google Sans'/.test(css));
+  check('Arabic RTL stack starts with Google Sans', css.includes("font-family: 'Google Sans', 'Segoe UI'"));
+  check('Outfit fontsource is no longer imported', !main.includes('@fontsource/outfit'));
+}
 
 /* ------------------------------ migrations -------------------------------- */
 

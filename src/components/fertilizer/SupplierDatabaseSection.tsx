@@ -8,6 +8,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { useT } from '../../hooks/useLang';
 import type { MapMkpCompany } from '../../data/mapMkpSupplierDatabase';
 import {
   EGYPT_MARKET_FIT,
@@ -113,6 +114,7 @@ function CompanyCard({ company }: { company: MapMkpCompany }) {
 }
 
 export function SupplierDatabaseSection() {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [classFilter, setClassFilter] = useState('all');
   const [tradeOpen, setTradeOpen] = useState(false);
@@ -202,8 +204,8 @@ export function SupplierDatabaseSection() {
           className="rates-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search company, product, country, contact…"
-          aria-label="Search supplier database"
+          placeholder={t('supplierDbSearch')}
+          aria-label={t('supplierDbSearch')}
         />
         <select
           className="rates-select"

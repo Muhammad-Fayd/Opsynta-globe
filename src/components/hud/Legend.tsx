@@ -5,31 +5,33 @@
  */
 
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import { store } from '../../services/store';
 
 export function Legend() {
   useAppData();
+  const t = useT();
   const demos = store.records.some((r) => r.isDemo && r.status === 'approved');
 
   return (
-    <div className="legend" title="Hover markers and countries for intelligence popups">
+    <div className="legend">
       <div className="legend-row">
         <i className="swatch sw-sea" />
-        <span>Sea route</span>
+        <span>{t('seaRoute')}</span>
       </div>
       <div className="legend-row">
         <i className="swatch sw-air" />
-        <span>Air route</span>
+        <span>{t('airRoute')}</span>
       </div>
       <div className="legend-row">
         <i className="swatch sw-info" />
-        <span>Info</span>
+        <span>{t('info')}</span>
       </div>
       <div className="legend-row">
         <i className="swatch sw-alert" />
-        <span>Alert</span>
+        <span>{t('alerts')}</span>
       </div>
-      {demos && <span className="legend-demo-chip">DEMO DATA — illustrative</span>}
+      {demos && <span className="legend-demo-chip">{t('demoData')}</span>}
     </div>
   );
 }

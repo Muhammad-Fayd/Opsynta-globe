@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { useT } from '../../hooks/useLang';
 import type { CompanyCategoryId, CompanyProfile } from '../../data/companies';
 import {
   COMPANIES,
@@ -123,6 +124,7 @@ function CompanyCard({ company, rank }: { company: CompanyProfile; rank: number 
 }
 
 export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean; onClose: () => void; initialQuery?: string }) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | CompanyCategoryId>('all');
   const [amOnly, setAmOnly] = useState(false);
@@ -179,18 +181,15 @@ export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean;
         className="modal companies-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Companies and customers"
+        aria-label={t('companiesTitle')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
           <div>
-            <h2>Companies &amp; customers</h2>
-            <div className="sub">
-              Extracted from the citrus, electronics and AM prospect documents. Each section is ranked by likelihood
-              of working with AM - not by company size.
-            </div>
+            <h2>{t('companiesTitle')}</h2>
+            <div className="sub">{t('companiesSub')}</div>
           </div>
-          <button className="close-x" onClick={onClose} aria-label="Close companies">
+          <button className="close-x" onClick={onClose} aria-label={`${t('closePanel')} ${t('companiesTitle')}`}>
             ×
           </button>
         </div>
@@ -200,16 +199,16 @@ export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean;
             className="rates-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search company, activity, location or contact…"
-            aria-label="Search companies"
+            placeholder={t('companiesSearch')}
+            aria-label={t('companiesSearch')}
           />
           <select
             className="rates-select"
             value={category}
             onChange={(e) => setCategory(e.target.value as 'all' | CompanyCategoryId)}
-            aria-label="Filter by section"
+            aria-label={t('allSections')}
           >
-            <option value="all">All sections</option>
+            <option value="all">{t('allSections')}</option>
             {COMPANY_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -218,7 +217,7 @@ export function CompaniesPanel({ open, onClose, initialQuery }: { open: boolean;
           </select>
           <label className="rates-toggle">
             <input type="checkbox" checked={amOnly} onChange={(e) => setAmOnly(e.target.checked)} />
-            AM-assessed only
+            {t('amAssessedOnly')}
           </label>
         </div>
 

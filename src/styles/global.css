@@ -3,9 +3,20 @@
    Final design instructions: "Logistics Dashboard Design System" (theme B —
    Departments). Near-black canvas #050507, #302D40 sidebar, #111A2B stat
    surfaces, #121E2E search / finance chips, primary #3D5CFE, success #93DC73,
-   warning #FFB033, neutral #4D496C, cyan-blue globe glow #5AA9E6, Outfit type,
+   warning #FFB033, neutral #4D496C, cyan-blue globe glow #5AA9E6, Google Sans type,
    10px cards, 6px inputs, fully rounded pills and toggles.
    ========================================================================== */
+
+/* Google Sans — self-hosted Regular (400) from the locally installed font
+   (public/fonts/GoogleSans.ttf). Covers Latin and Arabic glyphs in one file;
+   heavier weights are browser-synthesised from this face. */
+@font-face {
+  font-family: 'Google Sans';
+  src: url('/fonts/GoogleSans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* Design tokens — theme B */
 :root {
@@ -57,7 +68,7 @@
   --radius-sm: 6px;
   --radius-lg: 14px;
   --shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-  --font: 'Outfit', 'General Sans', 'DM Sans', 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Google Sans', 'Outfit', 'General Sans', 'DM Sans', 'Inter', -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
   --rail-w: 60px;
 }
 
@@ -415,6 +426,33 @@ input, textarea, select { font-family: inherit; }
 }
 .premium-pill:hover { filter: brightness(1.12); }
 .premium-pill svg { width: 10px; height: 10px; flex: none; }
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 42px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 30, 46, 0.9);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+.lang-toggle:hover { border-color: var(--primary); color: #fff; }
+.avatar-menu-note {
+  margin: 4px 0 0;
+  padding: 6px 10px 2px;
+  border-top: 1px solid var(--hairline);
+  font-size: 9px;
+  color: var(--text-faint);
+  line-height: 1.45;
+}
 
 .avatar-wrap { position: relative; pointer-events: auto; }
 
@@ -2527,3 +2565,27 @@ input, textarea, select { font-family: inherit; }
 .perf-slow-pulse .marker-ring { animation-duration: 5.4s; }
 .perf-slow-pulse .marker-ring.ring-late { animation-duration: 5.4s; animation-delay: 2.7s; }
 .perf-slow-pulse .pin-halo { animation-duration: 6s; }
+
+/* ----------------------------- Arabic / RTL -------------------------------- */
+
+html[dir="rtl"] body,
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select {
+  font-family: 'Google Sans', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+}
+html[dir="rtl"] .icon-rail { left: auto; right: 0; }
+html[dir="rtl"] .hud-header { left: 0; right: var(--rail-w); }
+html[dir="rtl"] .header-right { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .back-btn svg,
+html[dir="rtl"] .breadcrumb i { transform: scaleX(-1); }
+html[dir="rtl"] .search-results { left: auto; right: 0; }
+html[dir="rtl"] .avatar-menu { right: auto; left: 0; }
+html[dir="rtl"] .rates-table th,
+html[dir="rtl"] .rates-table td { text-align: right; }
+html[dir="rtl"] .mini-title,
+html[dir="rtl"] .modal-head,
+html[dir="rtl"] .modal-foot { direction: rtl; }
+html[dir="rtl"] .qi-fab { right: calc(var(--rail-w) + 14px); }
+html[dir="rtl"] .zoom-cluster { right: calc(var(--rail-w) + 12px); }
+html[dir="rtl"] .view-toggles { right: calc(var(--rail-w) + 12px); }

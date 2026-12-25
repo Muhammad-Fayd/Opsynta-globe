@@ -6,6 +6,7 @@
  */
 
 import { useRef } from 'react';
+import { useT } from '../../hooks/useLang';
 import { store } from '../../services/store';
 import { sound } from '../../audio/sound';
 
@@ -57,6 +58,7 @@ export function IconRail({
   onOpenInput: () => void;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const doExport = () => {
@@ -67,7 +69,7 @@ export function IconRail({
     a.download = `opsynta-globe-data-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    onNotify('Data exported as JSON.', 'ok');
+    onNotify(t('dataExported'), 'ok');
   };
 
   const doImport = async () => {
@@ -81,9 +83,9 @@ export function IconRail({
   };
 
   return (
-    <nav className="icon-rail" aria-label="Main navigation">
+    <nav className="icon-rail" aria-label={t('navGlobal')}>
       {/* brand mark */}
-      <div className="rail-brand" title="OPSYNTA — Global Logistics Intelligence" aria-label="Opsynta">
+      <div className="rail-brand" title={t('brandTitle')} aria-label={t('brand')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
           <circle cx="12" cy="12" r="7.2" />
           <ellipse cx="12" cy="12" rx="10.4" ry="4.1" transform="rotate(-28 12 12)" />
@@ -94,7 +96,7 @@ export function IconRail({
       <div className="rail-stack">
         <RailButton
           active
-          title="Global view"
+          title={t('navGlobal')}
           onClick={() => {
             sound.play('ui');
             window.dispatchEvent(new CustomEvent('opsynta:reset-view'));
@@ -113,7 +115,7 @@ export function IconRail({
           </svg>
         </RailButton>
 
-        <RailButton title="Records" onClick={onOpenRecords} dot>
+        <RailButton title={t('navRecords')} onClick={onOpenRecords} dot>
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M21 8l-9-5-9 5 9 5 9-5z" />
             <path d="M3 8v8l9 5 9-5V8" />
@@ -121,7 +123,7 @@ export function IconRail({
           </svg>
         </RailButton>
 
-        <RailButton title="Freight rates" onClick={onOpenRates}>
+        <RailButton title={t('navRates')} onClick={onOpenRates}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <line x1="4" y1="20" x2="20" y2="20" />
             <rect x="6" y="12" width="3" height="6" rx="0.6" />
@@ -130,7 +132,7 @@ export function IconRail({
           </svg>
         </RailButton>
 
-        <RailButton title="Companies & customers" onClick={onOpenCompanies}>
+        <RailButton title={t('navCompanies')} onClick={onOpenCompanies}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" />
             <path d="M14 9h5a1 1 0 0 1 1 1v11" />
@@ -143,14 +145,14 @@ export function IconRail({
           </svg>
         </RailButton>
 
-        <RailButton title="Fertilizer imports" onClick={onOpenFertilizer}>
+        <RailButton title={t('navFertilizer')} onClick={onOpenFertilizer}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z" />
             <path d="M4 21c3-6 7-9 13-11" />
           </svg>
         </RailButton>
 
-        <RailButton title="Add intelligence (text, link, PDF)" onClick={onOpenInput}>
+        <RailButton title={t('navInput')} onClick={onOpenInput}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <circle cx="12" cy="12" r="9" />
             <line x1="12" y1="8" x2="12" y2="16" />
@@ -161,7 +163,7 @@ export function IconRail({
 
       <div className="rail-stack rail-stack-bottom">
         <RailButton
-          title={soundOn ? 'Mute interaction sounds' : 'Enable interaction sounds'}
+          title={soundOn ? `${t('soundLabel')}: ${t('soundOn')}` : `${t('soundLabel')}: ${t('soundOff')}`}
           onClick={onToggleSound}
         >
           {soundOn ? (
@@ -178,7 +180,7 @@ export function IconRail({
           )}
         </RailButton>
 
-        <RailButton title="Export all records as JSON" onClick={doExport}>
+        <RailButton title={t('navExport')} onClick={doExport}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -186,7 +188,7 @@ export function IconRail({
           </svg>
         </RailButton>
 
-        <RailButton title="Import records from an exported JSON file" onClick={() => fileRef.current?.click()}>
+        <RailButton title={t('navImport')} onClick={() => fileRef.current?.click()}>
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="17 8 12 3 7 8" />

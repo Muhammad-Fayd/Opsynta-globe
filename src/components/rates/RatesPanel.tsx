@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { RateProviderType } from '../../types';
 import { RATE_PROVIDER_LABEL, RATE_PROVIDER_TYPES, STATUS_LABEL } from '../../types';
 import { useAppData } from '../../hooks/useStore';
+import { useT } from '../../hooks/useLang';
 import {
   buildProviderStats,
   buildRateGroups,
@@ -127,6 +128,7 @@ function ProviderRow({ stat }: { stat: ProviderStat }) {
 }
 
 export function RatesPanel({ open, onClose, initialQuery }: { open: boolean; onClose: () => void; initialQuery?: string }) {
+  const t = useT();
   const data = useAppData();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | RateProviderType>('all');
@@ -178,18 +180,17 @@ export function RatesPanel({ open, onClose, initialQuery }: { open: boolean; onC
         className="modal rates-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Freight rates"
+        aria-label={t('ratesTitle')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
           <div>
-            <h2>Freight rates</h2>
+            <h2>{t('ratesTitle')}</h2>
             <div className="sub">
-              Rates from shipping lines, airlines, agents and freight forwarders. Competitiveness compares only
-              like-for-like quotes: same lane, equipment and currency.
+              {t('ratesSub')}
             </div>
           </div>
-          <button className="close-x" onClick={onClose} aria-label="Close freight rates">
+          <button className="close-x" onClick={onClose} aria-label={`${t('closePanel')} ${t('ratesTitle')}`}>
             ×
           </button>
         </div>
@@ -199,16 +200,16 @@ export function RatesPanel({ open, onClose, initialQuery }: { open: boolean; onC
             className="rates-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search provider, lane or rate…"
-            aria-label="Search freight rates"
+            placeholder={t('ratesSearch')}
+            aria-label={t('ratesSearch')}
           />
           <select
             className="rates-select"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'all' | RateProviderType)}
-            aria-label="Filter by provider type"
+            aria-label={t('allProviderTypes')}
           >
-            <option value="all">All provider types</option>
+            <option value="all">{t('allProviderTypes')}</option>
             {RATE_PROVIDER_TYPES.map((t) => (
               <option key={t} value={t}>
                 {RATE_PROVIDER_LABEL[t]}
@@ -221,7 +222,7 @@ export function RatesPanel({ open, onClose, initialQuery }: { open: boolean; onC
               checked={comparableOnly}
               onChange={(e) => setComparableOnly(e.target.checked)}
             />
-            Comparable lanes only
+            {t('comparableOnly')}
           </label>
         </div>
 

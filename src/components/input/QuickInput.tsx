@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../hooks/useLang';
 import { fetchUrlContent } from '../../services/urlFetch';
 import { extractCandidatesSmart, type ExtractionEngine } from '../../services/extraction/llm';
 import { store } from '../../services/store';
@@ -29,6 +30,7 @@ interface FetchedPage {
 }
 
 export function QuickInput({ onNotify }: { onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('text');
   const [text, setText] = useState('');
@@ -216,7 +218,7 @@ export function QuickInput({ onNotify }: { onNotify: (msg: string, kind?: 'ok' |
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        ADD INTELLIGENCE
+        {t('addIntelFab')}
       </button>
 
       {open && (

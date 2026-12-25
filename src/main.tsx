@@ -1,10 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import '@fontsource/outfit/300.css';
-import '@fontsource/outfit/400.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
+/* Google Sans is declared via @font-face in global.css (self-hosted in public/fonts/). */
 import './styles/global.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

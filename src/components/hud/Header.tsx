@@ -9,6 +9,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useT, useLang } from '../../hooks/useLang';
+import { toggleLang } from '../../i18n';
 import { SEARCH_KIND_LABEL, searchOpsynta, type SearchHit } from '../../services/globalSearch';
 import { store } from '../../services/store';
 import { frameMeter } from '../../services/frameMeter';
@@ -49,6 +51,8 @@ export function Header({
   soundOn: boolean;
   onToggleSound: () => void;
 }) {
+  const t = useT();
+  const lang = useLang();
   const [frameMs, setFrameMs] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -119,12 +123,12 @@ export function Header({
       chooseHit(hits[Math.min(activeHit, hits.length - 1)]);
       return;
     }
-    onNotify(`No match for “${q}” in locations, records or research datasets.`, 'warn');
+    onNotify(t('noGlobalMatch'), 'warn');
   };
 
   const goHome = () => {
     window.dispatchEvent(new Event('opsynta:reset-view'));
-    onNotify('View reset to the global overview.', 'ok');
+    onNotify(t('viewReset'), 'ok');
   };
 
   const doExport = () => {
@@ -136,7 +140,7 @@ export function Header({
     a.click();
     URL.revokeObjectURL(a.href);
     setMenuOpen(false);
-    onNotify('Data exported as JSON.', 'ok');
+    onNotify(t('dataExported'), 'ok');
   };
 
   const doImport = async (file?: File) => {
@@ -152,16 +156,24 @@ export function Header({
     fn();
   };
 
+  const kindLabels: Record<SearchHit['kind'], string> = {
+    location: t('kindLocation'),
+    record: t('kindRecord'),
+    company: t('kindCompany'),
+    fertilizer: t('kindFertilizer'),
+    supplier: t('kindSupplier'),
+  };
+
   return (
     <header className="hud-header">
       <div className="header-left">
-        <div className="header-brand" title="Opsynta — Global Logistics Intelligence" aria-label="Opsynta">
+        <div className="header-brand" title={t('brandTitle')} aria-label={t('brand')}>
           <span className="brand-dot" aria-hidden="true" />
-          <span className="brand-word">Opsynta</span>
+          <span className="brand-word">{t('brand')}</span>
         </div>
         <span className="header-sep" aria-hidden="true" />
 
-        <button className="back-btn" onClick={goHome} title="Back to the global view" aria-label="Back to global view">
+        <button className="back-btn" onClick={goHome} title={t('backGlobal')} aria-label={t('backGlobal')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5" />
             <path d="m11 18-6-6 6-6" />
@@ -169,15 +181,15 @@ export function Header({
         </button>
 
         <div className="header-title">
-          <h1>Global View</h1>
+          <h1>{t('globalView')}</h1>
           <div className="breadcrumb">
-            <span>Map</span>
+            <span>{t('crumbMap')}</span>
             <i>/</i>
-            <span>Global View</span>
+            <span>{t('globalView')}</span>
             <i>/</i>
-            <span className="crumb-active" title={frameMs == null ? 'Live status' : `Measured frame time: ${frameMs.toFixed(0)} ms`}>
+            <span className="crumb-active" title={frameMs == null ? t('liveStatus') : `Measured frame time: ${frameMs.toFixed(0)} ms`}>
               <em className="crumb-dot" />
-              Status
+              {t('crumbStatus')}
             </span>
           </div>
         </div>
@@ -208,8 +220,8 @@ export function Header({
                   setActiveHit((i) => (i - 1 + hits.length) % hits.length);
                 }
               }}
-              placeholder="Search ports, records, companies…"
-              aria-label="Search Opsynta"
+              placeholder={t('searchPlaceholder')}
+              aria-label={t('searchAria')}
               role="combobox"
               aria-expanded={dropdownOpen && hits.length > 0}
               aria-controls="opsynta-search-results"
@@ -224,7 +236,7 @@ export function Header({
                   setHits([]);
                   setDropdownOpen(false);
                 }}
-                aria-label="Clear search"
+                aria-label={t('clearSearch')}
               >
                 ×
               </button>
@@ -234,7 +246,7 @@ export function Header({
           {dropdownOpen && query.trim().length >= 2 && (
             <div className="search-results" id="opsynta-search-results" role="listbox">
               {hits.length === 0 ? (
-                <div className="search-empty">No match for “{query.trim()}”.</div>
+                <div className="search-empty">{t('noSearchMatch', { q: query.trim() })}</div>
               ) : (
                 hits.map((hit, i) => (
                   <button
@@ -246,7 +258,7 @@ export function Header({
                     onMouseEnter={() => setActiveHit(i)}
                     onClick={() => chooseHit(hit)}
                   >
-                    <span className="search-hit-kind">{SEARCH_KIND_LABEL[hit.kind]}</span>
+                    <span className="search-hit-kind">{kindLabels[hit.kind] ?? SEARCH_KIND_LABEL[hit.kind]}</span>
                     <span className="search-hit-title">{hit.title}</span>
                     <span className="search-hit-sub">{hit.subtitle}</span>
                   </button>
@@ -257,14 +269,14 @@ export function Header({
         </div>
 
         <div className="kpi-pills">
-          <div className="kpi-pill kpi-pill-blue" title="Approved shipments on the globe">
+          <div className="kpi-pill kpi-pill-blue" title={t('shipments')}>
             <ShipIcon />
-            <span className="kpi-k">Shipments</span>
+            <span className="kpi-k">{t('shipments')}</span>
             <span className="kpi-v">{shipments}</span>
           </div>
-          <div className="kpi-pill kpi-pill-amber" title="Active maritime alerts">
+          <div className="kpi-pill kpi-pill-amber" title={t('alerts')}>
             <AlertIcon />
-            <span className="kpi-k">Alerts</span>
+            <span className="kpi-k">{t('alerts')}</span>
             <span className="kpi-v">{alerts}</span>
           </div>
         </div>
@@ -272,14 +284,23 @@ export function Header({
 
       <div className="header-right">
         <button
+          className="lang-toggle"
+          onClick={() => toggleLang()}
+          title={lang === 'en' ? t('switchToAr') : t('switchToEn')}
+          aria-label={lang === 'en' ? t('switchToAr') : t('switchToEn')}
+        >
+          {lang === 'en' ? 'عربي' : 'EN'}
+        </button>
+
+        <button
           className="premium-pill"
-          title="Opsynta Premium workspace"
-          onClick={() => onNotify('Opsynta Premium workspace — this prototype runs locally.', 'ok')}
+          title={t('premium')}
+          onClick={() => onNotify(t('premiumHint'), 'ok')}
         >
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="m12 2 2.6 6.3L21 11l-6.4 2.7L12 20l-2.6-6.3L3 11l6.4-2.7z" />
           </svg>
-          <span>PREMIUM</span>
+          <span>{t('premium')}</span>
         </button>
 
         <div className="avatar-wrap" ref={menuRef}>
@@ -288,10 +309,10 @@ export function Header({
             onClick={() => setMenuOpen((v) => !v)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            title="Operator menu"
+            title={t('operatorMenu')}
           >
             <span className="avatar-face">OT</span>
-            <span className="avatar-name">Ops Team</span>
+            <span className="avatar-name">{t('opsTeam')}</span>
             <svg className="avatar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="6 9 12 15 18 9" />
             </svg>
@@ -302,17 +323,21 @@ export function Header({
               <div className="avatar-menu-head">
                 <span className="avatar-face">OT</span>
                 <div>
-                  <b>Ops Team</b>
-                  <small>Local operator · offline data</small>
+                  <b>{t('opsTeam')}</b>
+                  <small>{t('localOperator')}</small>
                 </div>
               </div>
-              <button role="menuitem" onClick={() => menuAction(onOpenRecords)}>Records panel</button>
-              <button role="menuitem" onClick={() => menuAction(onOpenInput)}>Add intelligence</button>
+              <button role="menuitem" onClick={() => menuAction(onOpenRecords)}>{t('recordsPanel')}</button>
+              <button role="menuitem" onClick={() => menuAction(onOpenInput)}>{t('addIntelligence')}</button>
               <button role="menuitem" onClick={() => menuAction(onToggleSound)}>
-                Sound: {soundOn ? 'on' : 'off'}
+                {t('soundLabel')}: {soundOn ? t('soundOn') : t('soundOff')}
               </button>
-              <button role="menuitem" onClick={doExport}>Export data (JSON)</button>
-              <button role="menuitem" onClick={() => menuAction(() => importRef.current?.click())}>Import data (JSON)</button>
+              <button role="menuitem" onClick={() => menuAction(() => toggleLang())}>
+                {t('language')}: {lang === 'en' ? 'العربية' : 'English'}
+              </button>
+              <button role="menuitem" onClick={doExport}>{t('exportData')}</button>
+              <button role="menuitem" onClick={() => menuAction(() => importRef.current?.click())}>{t('importData')}</button>
+              <p className="avatar-menu-note">{t('langNote')}</p>
               <input
                 ref={importRef}
                 type="file"

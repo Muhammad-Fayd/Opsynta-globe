@@ -9,6 +9,7 @@ Reference: **`Logistics Dashboard Design System.pdf` — Theme B (Departments)**
 > Do not re-skin the app, change the accent palette, swap the font, or re-tune the globe
 > shaders / camera framing without an explicit design decision. The light theme is
 > intentionally disabled (sun toggle is inactive).
+> Font exception (explicit owner decision, 2026-12-25): Outfit replaced by Google Sans.
 
 ## 1. Colour tokens
 
@@ -39,10 +40,15 @@ same values so inline styles stay on-palette. **No light theme.** No second acce
 Body background is layered on the canvas: a wide `#111A2B` radial pool centred behind the
 globe, a soft `rgba(90,169,230,.13)` cyan halo, then `--bg-0`.
 
-## 2. Typography — Outfit
+## 2. Typography — Google Sans
 
-Font family: `'Outfit'` (self-hosted via `@fontsource/outfit`, weights 300/400/500/600),
-falling back to General Sans / DM Sans / Inter / system. No other font package is used.
+Font family: `'Google Sans'` (self-hosted Regular 400 in `public/fonts/GoogleSans.ttf`,
+declared via `@font-face` in `global.css`), covering Latin **and** Arabic glyphs in one
+file for both UI languages. Heavier weights (500/600/700) are browser-synthesised from
+the Regular face — the locally installed source file is a single static Regular face
+(usWeightClass 400, no `fvar` axis). Fallbacks: Outfit, General Sans, DM Sans, Inter,
+system sans, Noto Sans Arabic. No other font package is used; `@fontsource/outfit`
+was removed on 2026-12-25.
 
 | Level | Weight | Size | Notes |
 |---|---|---|---|
@@ -112,6 +118,6 @@ as locked:
 1. Never introduce a new primary/accent hue; use the tokens above.
 2. Never hardcode KPI numbers, percentages or donut values in JSX.
 3. Never enable a light theme or re-activate the sun toggle.
-4. Keep the Outfit font; do not add other font packages.
+4. Keep the Google Sans font (owner decision 2026-12-25, replacing Outfit); do not add other font packages.
 5. Globe shader constants, atmosphere colour and `defaultPov()` framing are pinned — change
    only with an explicit design request, and update this file if so.

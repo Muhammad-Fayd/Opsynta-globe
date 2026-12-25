@@ -16,7 +16,7 @@ The palette, typography, layout rules and the pinned globe look are documented i
   plus a lightweight 2D flat-map fallback (`FlatMap.tsx`)
 - **pdf.js** — in-browser PDF text extraction, **lazily loaded** on first PDF selection
   (~400 KB kept out of the initial bundle)
-- **Outfit** (self-hosted via `@fontsource/outfit`)
+- **Google Sans** (self-hosted Regular 400 in `public/fonts/GoogleSans.ttf`, covering Latin + Arabic; heavier weights are browser-synthesised)
 - **Web Audio API** — synthesised interaction sounds (no audio assets)
 - **localStorage** — persistence for approved records (survives page refresh)
 - No database, no authentication, no external backend. The only server-side routes are a
@@ -108,7 +108,7 @@ chokepoint).
 
 - Interactive 3D globe in the approved Theme B style (canvas `#050507`, `#302D40` rail,
   `#111A2B` stat cards, `#3D5CFE` primary, `#93DC73` success, `#FFB033` warning,
-  `#5AA9E6` cyan-blue atmosphere / contour glow, Outfit typography) — see
+  `#5AA9E6` cyan-blue atmosphere / contour glow, Google Sans typography) — see
   `DESIGN_SYSTEM.md`.
 - Destination markers with pulsing animation, labels and active-route arcs (POL → POD);
   air routes distinguished from sea routes.
