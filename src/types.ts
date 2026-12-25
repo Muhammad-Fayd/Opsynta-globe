@@ -310,13 +310,15 @@ export interface AppData {
 
 export interface MarkerView {
   id: string;
-  kind: 'destination' | 'info' | 'alert';
+  kind: 'destination' | 'info' | 'alert' | 'partner';
   label: string;
   latitude: number;
   longitude: number;
   recordIds: string[];       // underlying approved record ids
   mode?: TransportMode;
   country?: string;
+  /** ROUTER partner candidate key when kind === 'partner'. */
+  partnerKey?: string;
 }
 
 export interface RouteView {
@@ -328,6 +330,11 @@ export interface RouteView {
   endLng: number;
   mode: TransportMode;
   recordId: string;
+  /** ROUTER service-leg state when kind === 'leg' (planned/confirmed/...). */
+  status?: string;
+  kind?: 'shipment' | 'leg';
+  /** ROUTER shipment id when kind === 'leg'. */
+  shipmentId?: string;
 }
 
 /* ----------------------------------------------------------------------------

@@ -22,6 +22,7 @@ import { RecordsPanel } from './components/records/RecordsPanel';
 import { RatesPanel } from './components/rates/RatesPanel';
 import { CompaniesPanel } from './components/companies/CompaniesPanel';
 import { FertilizerPanel } from './components/fertilizer/FertilizerPanel';
+import { RouterPanel, type RouterTab } from './components/router/RouterPanel';
 import { sound } from './audio/sound';
 import { useT } from './hooks/useLang';
 import type { SearchHit } from './services/globalSearch';
@@ -42,6 +43,8 @@ export default function App() {
   const [ratesOpen, setRatesOpen] = useState(false);
   const [companiesOpen, setCompaniesOpen] = useState(false);
   const [fertilizerOpen, setFertilizerOpen] = useState(false);
+  const [routerOpen, setRouterOpen] = useState(false);
+  const [routerTab, setRouterTab] = useState<RouterTab>('requests');
   const [recordsFilter, setRecordsFilter] = useState<string>('all');
   const [focusRecordId, setFocusRecordId] = useState<string | undefined>(undefined);
   const [panelQuery, setPanelQuery] = useState('');
@@ -97,6 +100,11 @@ export default function App() {
 
   const openFertilizer = useCallback(() => {
     setFertilizerOpen(true);
+  }, []);
+
+  const openRouter = useCallback((tab: RouterTab) => {
+    setRouterTab(tab);
+    setRouterOpen(true);
   }, []);
 
   const openRecord = useCallback((recordId: string) => {
@@ -177,6 +185,7 @@ export default function App() {
         onOpenRates={openRates}
         onOpenCompanies={openCompanies}
         onOpenFertilizer={openFertilizer}
+        onOpenRouter={openRouter}
         onOpenInput={openInput}
         onNotify={notify}
       />
@@ -218,6 +227,13 @@ export default function App() {
         open={fertilizerOpen}
         onClose={() => setFertilizerOpen(false)}
         highlightText={fertHighlight}
+      />
+
+      <RouterPanel
+        open={routerOpen}
+        onClose={() => setRouterOpen(false)}
+        initialTab={routerTab}
+        onNotify={notify}
       />
 
       <div className="toast-wrap">

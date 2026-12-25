@@ -76,6 +76,7 @@ import { STATUS_LABEL } from '../src/types';
 import { GAZETTEER } from '../src/data/gazetteer';
 import { searchOpsynta } from '../src/services/globalSearch';
 import { UI, getLang, setLang, t } from '../src/i18n';
+import { matchGazetteerLocation, routerStore } from '../src/router/store';
 
 let pass = 0;
 let fail = 0;
@@ -684,6 +685,75 @@ check('premium pill copy is retired from the brand strings', !t('brandTitle').in
   check('--font stack starts with Google Sans', /--font:\s*'Google Sans'/.test(css));
   check('Arabic RTL stack starts with Google Sans', css.includes("font-family: 'Google Sans', 'Segoe UI'"));
   check('Outfit fontsource is no longer imported', !main.includes('@fontsource/outfit'));
+}
+
+/* --------------------------- ROUTER prototype ----------------------------- */
+
+{
+  const candidates = routerStore.candidates();
+  check('ROUTER candidates come from carrier/forwarder directory roles', candidates.length >= 3 && candidates.every((c) => c.role === 'carrier' || c.role === 'forwarder'));
+  check('ROUTER seed requests are demo-labelled', routerStore.requests().length >= 2 && routerStore.requests().every((r) => r.isDemo));
+  check(
+    'ROUTER seed shipment legs resolve to gazetteer endpoints',
+    routerStore.shipments().length >= 1 &&
+      routerStore.shipments()[0].legs.every((l) => !l.fromId || !!GAZETTEER.find((g) => g.id === l.fromId))
+  );
+  check('exact gazetteer match works (Alexandria, Egypt)', matchGazetteerLocation('Alexandria, Egypt')?.id === 'EGALY');
+  check('unknown location does not match (no invented coordinates)', matchGazetteerLocation('Nowhereville') === undefined);
+
+  const markers = routerStore.partnerMarkers();
+  check('partner markers exist only for exact matches', markers.length >= 1 && markers.length <= candidates.length);
+  check(
+    'every partner marker sits on its matched gazetteer entry',
+    markers.every((m) => {
+      const c = routerStore.candidateByKey(m.partnerKey ?? '');
+      const g = GAZETTEER.find((x) => x.id === c?.matchedLocationId);
+      return !!g && g.latitude === m.latitude && g.longitude === m.longitude;
+    })
+  );
+
+  const chosen = candidates.slice(0, 2).map((c) => c.key);
+  const created = routerStore.createInvitations('req-demo-001', chosen, {
+    legScope: 'Qingdao → Alexandria',
+    reason: 'Test manual selection',
+  });
+  check('invitations are created only for selected partners', created.length === 2 && created.every((i) => chosen.includes(i.partnerKey) && i.status === 'SENT'));
+  check('no invitation is broadcast to unselected partners', routerStore.invitationsForRequest('req-demo-001').every((i) => chosen.includes(i.partnerKey)));
+
+  const shipmentsBefore = routerStore.shipments().length;
+  const first = created[0];
+  check('accept-to-assess records ASSESSMENT_ACCEPTED', routerStore.respondToInvitation(first.id, 'accept_assess'));
+  check(
+    'assessment acceptance does not confirm execution or create shipments',
+    routerStore.invitations().find((i) => i.id === first.id)?.status === 'ASSESSMENT_ACCEPTED' &&
+      routerStore.shipments().length === shipmentsBefore &&
+      routerStore.shipments().every((s) => s.legs.every((l) => l.id !== first.id))
+  );
+  check(
+    'offer can be submitted after assessment acceptance',
+    routerStore.respondToInvitation(first.id, 'offer', { amountLabel: '4,900', currency: 'USD', validity: '7 days' }) &&
+      routerStore.invitations().find((i) => i.id === first.id)?.offer?.amountLabel === '4,900'
+  );
+  check('invalid duplicate transition is rejected', !routerStore.respondToInvitation(first.id, 'accept_assess'));
+
+  const legs = routerStore.legRouteViews();
+  check('leg routes exist for resolved endpoints only', legs.length >= 2 && legs.every((r) => r.kind === 'leg' && !!r.status));
+  check('leg routes include planned/in-progress/at-risk semantics', legs.some((r) => r.status === 'IN_PROGRESS') && legs.some((r) => r.status === 'AT_RISK'));
+
+  const newShipment = routerStore.createShipmentFromRequest('req-demo-002');
+  check('shipment can be created from a qualified request', !!newShipment && newShipment.legs[0].status === 'PROPOSED');
+  check(
+    'confirming a leg drives derived shipment status',
+    !!newShipment && routerStore.setLegStatus(newShipment.id, newShipment.legs[0].id, 'CONFIRMED') &&
+      routerStore.shipment(newShipment.id)?.status === 'ACTIVE'
+  );
+
+  const roomId = routerStore.shipments()[0].id;
+  check('internal room message is stored separately', routerStore.addMessage(roomId, 'internal', 'Internal test note') &&
+    routerStore.roomMessages(roomId, true).some((m) => m.body === 'Internal test note') &&
+    !routerStore.roomMessages(roomId, false).some((m) => m.body === 'Internal test note'));
+  const doc = routerStore.addDocument(roomId, 'Test bill of lading (demo).pdf');
+  check('room document metadata gets next version', !!doc && doc.version >= 2 && doc.status === 'UPLOADED');
 }
 
 /* ------------------------------ migrations -------------------------------- */

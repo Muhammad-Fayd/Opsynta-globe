@@ -46,6 +46,8 @@
   --success-deep: #7bc95c;
   --warning: #ffb033;
   --warning-deep: #e59838;
+  --danger: #f26d6d;
+  --violet: #9b8cf2;
   --neutral: #4d496c;
   --globe-glow: #5aa9e6;
   --premium: #486e2e;
@@ -2589,3 +2591,49 @@ html[dir="rtl"] .modal-foot { direction: rtl; }
 html[dir="rtl"] .qi-fab { right: calc(var(--rail-w) + 14px); }
 html[dir="rtl"] .zoom-cluster { right: calc(var(--rail-w) + 12px); }
 html[dir="rtl"] .view-toggles { right: calc(var(--rail-w) + 12px); }
+
+/* ----------------------------- ROUTER panel ------------------------------- */
+
+.marker-partner .marker-dot {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--violet);
+  box-shadow: 0 0 10px rgba(155, 140, 242, 0.85);
+}
+.marker-partner .marker-ring { border-color: rgba(155, 140, 242, 0.55); }
+.dot-partner { background: var(--violet); box-shadow: 0 0 8px rgba(155, 140, 242, 0.8); }
+.sw-partner {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--violet);
+  box-shadow: 0 0 8px rgba(155, 140, 242, 0.8);
+  flex: none;
+}
+
+.router-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px 0; }
+.router-tab.active { border-color: var(--primary); color: #fff; background: rgba(61, 92, 254, 0.22); }
+.router-btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.router-invite-actions { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.09); padding-top: 7px; }
+.router-offer-input { max-width: 170px; }
+.router-offer-cur { max-width: 76px; }
+.router-candidate { flex-direction: row; align-items: flex-start; cursor: pointer; }
+.router-candidate input { margin-top: 3px; flex: none; }
+.router-candidate-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.router-candidate-body b { font-size: 11.5px; color: #fff; font-weight: 500; }
+.router-room-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; }
+.router-msg-input { flex: 1 1 280px; min-height: 52px; resize: vertical; }
+.router-leg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+  font-size: 10.5px;
+  color: var(--text-soft);
+}
+.router-leg-row b { color: #fff; font-weight: 500; }
+.router-deadline { max-width: 170px; }
+html[dir="rtl"] .router-candidate { flex-direction: row; }

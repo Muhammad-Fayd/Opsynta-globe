@@ -16,10 +16,14 @@ import { useAppData } from '../hooks/useStore';
 import { deviceProfile } from '../services/deviceProfile';
 import { PortPopup } from './popups/PortPopup';
 import { EventPopup } from './popups/EventPopup';
+import { PartnerPopup } from './popups/PartnerPopup';
+import { routerStore } from '../router/store';
+import { useRouterData } from '../hooks/useRouter';
 
 type PopupState =
   | { kind: 'port'; x: number; y: number; locationId: string; label: string }
   | { kind: 'event'; x: number; y: number; recordId: string }
+  | { kind: 'partner'; x: number; y: number; partnerKey: string }
   | null;
 
 const TEXTURES = {
@@ -61,8 +65,9 @@ export function FlatMap() {
   const [sizeTick, setSizeTick] = useState(0);
 
   const data = useAppData();
-  const markers = useMemo(() => store.markerViews(), [data]);
-  const routes = useMemo(() => store.routeViews(), [data]);
+  const routerData = useRouterData();
+  const markers = useMemo(() => [...store.markerViews(), ...routerStore.partnerMarkers()], [data, routerData]);
+  const routes = useMemo(() => [...store.routeViews(), ...routerStore.legRouteViews()], [data, routerData]);
   const texture = deviceProfile.profile.textureDir ? TEXTURES.mobile : TEXTURES.full;
 
   /* Primary lane for the transit callout — same pick as the 3D globe. */
@@ -266,7 +271,9 @@ export function FlatMap() {
   const openMarker = (m: MarkerView, e: React.MouseEvent) => {
     e.stopPropagation();
     sound.play(m.kind === 'alert' ? 'alert' : 'port');
-    if (m.kind === 'destination' || m.kind === 'info') {
+    if (m.kind === 'partner') {
+      setPopup({ kind: 'partner', x: e.clientX, y: e.clientY, partnerKey: m.partnerKey ?? '' });
+    } else if (m.kind === 'destination' || m.kind === 'info') {
       setPopup({ kind: 'port', x: e.clientX, y: e.clientY, locationId: m.id.replace(/^(dest-|info-)/, ''), label: m.label });
     } else {
       setPopup({ kind: 'event', x: e.clientX, y: e.clientY, recordId: m.recordIds[0] });
@@ -308,7 +315,16 @@ export function FlatMap() {
             const lift = Math.min(dist * 0.22, 220);
             const cx = mx - (dy / (dist || 1)) * lift;
             const cy = my + (dx / (dist || 1)) * lift - lift * 0.35;
-            const color = r.mode === 'air' ? 'rgba(253, 224, 71, 0.85)' : 'rgba(91, 115, 248, 0.85)';
+            const color =
+              r.kind === 'leg' && r.status === 'AT_RISK'
+                ? 'rgba(255, 176, 51, 0.9)'
+                : r.kind === 'leg' && (r.status === 'PROPOSED' || r.status === 'AWAITING_PARTY_CONFIRMATION')
+                  ? 'rgba(138, 143, 163, 0.8)'
+                  : r.kind === 'leg' && r.status === 'COMPLETED'
+                    ? 'rgba(147, 220, 115, 0.75)'
+                    : r.mode === 'air'
+                      ? 'rgba(253, 224, 71, 0.85)'
+                      : 'rgba(91, 115, 248, 0.85)';
             return (
               <path
                 key={r.id}
@@ -382,6 +398,8 @@ export function FlatMap() {
         <div className="popup-host popup-open flat-popup" style={{ left: Math.min(popup.x + 18, window.innerWidth - 340), top: Math.max(12, popup.y - 40) }}>
           {popup.kind === 'port' ? (
             <PortPopup locationId={popup.locationId} label={popup.label} />
+          ) : popup.kind === 'partner' ? (
+            <PartnerPopup partnerKey={popup.partnerKey} />
           ) : (
             <EventPopup recordId={popup.recordId} />
           )}

@@ -28,6 +28,9 @@ import { attachCountryLayer, loadCountries, disposeCountryGeometry } from '../se
 import { PortPopup } from './popups/PortPopup';
 import { CountryPopup } from './popups/CountryPopup';
 import { EventPopup } from './popups/EventPopup';
+import { PartnerPopup } from './popups/PartnerPopup';
+import { routerStore } from '../router/store';
+import { useRouterData } from '../hooks/useRouter';
 
 /* globe.gl's default export is a factory at runtime; its bundled types model it
    as a constructor. Cast once at the boundary so the rest stays typed. */
@@ -49,6 +52,7 @@ type GlobeMarker = MarkerView | CalloutMarker;
 type ActivePopup =
   | { kind: 'port'; markerEl: HTMLElement; locationId: string; label: string; closing?: boolean }
   | { kind: 'event'; markerEl: HTMLElement; recordId: string; closing?: boolean }
+  | { kind: 'partner'; markerEl: HTMLElement; partnerKey: string; closing?: boolean }
   | { kind: 'country'; code: string; name: string; mouseX: number; mouseY: number; closing?: boolean }
   | null;
 
@@ -213,9 +217,12 @@ export function GlobeView() {
   const [ready, setReady] = useState(false);
 
   const data = useAppData();
+  const routerData = useRouterData();
 
-  const markers = useMemo(() => store.markerViews(), [data]);
-  const routes = useMemo(() => store.routeViews(), [data]);
+  /* OPSYNTA intelligence markers + ROUTER partner coverage markers.
+     Partner markers exist only where a gazetteer match is exact. */
+  const markers = useMemo(() => [...store.markerViews(), ...routerStore.partnerMarkers()], [data, routerData]);
+  const routes = useMemo(() => [...store.routeViews(), ...routerStore.legRouteViews()], [data, routerData]);
 
   /* primary lane for the transit callout: the destination closest to the
      default camera centre, so the white pin starts visible */
@@ -268,10 +275,17 @@ export function GlobeView() {
   );
 
   const openMarkerPopup = useCallback(
-    (kind: 'port' | 'event', markerEl: HTMLElement, payload: { locationId?: string; label?: string; recordId?: string }) => {
+    (
+      kind: 'port' | 'event' | 'partner',
+      markerEl: HTMLElement,
+      payload: { locationId?: string; label?: string; recordId?: string; partnerKey?: string }
+    ) => {
       window.clearTimeout(closeTimerRef.current);
       if (kind === 'port') {
         setActivePopup({ kind, markerEl, locationId: payload.locationId!, label: payload.label! });
+        sound.play('port');
+      } else if (kind === 'partner') {
+        setActivePopup({ kind, markerEl, partnerKey: payload.partnerKey! });
         sound.play('port');
       } else {
         setActivePopup({ kind, markerEl, recordId: payload.recordId! });
@@ -601,7 +615,9 @@ export function GlobeView() {
 
       root.addEventListener('mouseenter', () => {
         root.classList.add('hover');
-        if (m.kind === 'destination' || m.kind === 'info') {
+        if (m.kind === 'partner') {
+          openMarkerPopup('partner', root, { partnerKey: m.partnerKey });
+        } else if (m.kind === 'destination' || m.kind === 'info') {
           openMarkerPopup('port', root, { locationId: m.id.replace(/^(dest-|info-)/, ''), label: m.label });
         } else {
           openMarkerPopup('event', root, { recordId: m.recordIds[0] });
@@ -720,16 +736,24 @@ export function GlobeView() {
       .arcEndLat((r: RouteView) => r.endLat)
       .arcEndLng((r: RouteView) => r.endLng)
       // Thin contour-like routes: blue → sky for sea, amber → gold for air.
-      .arcColor((r: RouteView) =>
-        r.mode === 'air'
+      // ROUTER legs colour by state: planned = muted gray, at-risk = amber,
+      // completed = dim green; confirmed/in-progress keep the sea blue.
+      .arcColor((r: RouteView) => {
+        if (r.kind === 'leg') {
+          if (r.status === 'AT_RISK') return ['rgba(255, 176, 51, 0.5)', 'rgba(255, 176, 51, 0.95)'];
+          if (r.status === 'COMPLETED') return ['rgba(147, 220, 115, 0.35)', 'rgba(147, 220, 115, 0.7)'];
+          if (r.status === 'PROPOSED' || r.status === 'AWAITING_PARTY_CONFIRMATION')
+            return ['rgba(138, 143, 163, 0.4)', 'rgba(138, 143, 163, 0.8)'];
+        }
+        return r.mode === 'air'
           ? ['rgba(244, 196, 78, 0.45)', 'rgba(253, 224, 71, 0.92)']
-          : ['rgba(76, 110, 245, 0.45)', 'rgba(56, 189, 248, 0.92)']
-      )
+          : ['rgba(76, 110, 245, 0.45)', 'rgba(56, 189, 248, 0.92)'];
+      })
       .arcStroke((r: RouteView) => (r.mode === 'air' ? 0.3 : 0.38))
       // Device-aware arc detail: fewer curve/tube segments on mobile tiers
       .arcCurveResolution(profile.arcCurveResolution)
       .arcCircularResolution(profile.arcCircularResolution)
-      .arcDashLength(0.34)
+      .arcDashLength((r: RouteView) => (r.status === 'PROPOSED' || r.status === 'AWAITING_PARTY_CONFIRMATION' ? 0.16 : 0.34))
       .arcDashGap(0.5)
       .arcDashAnimateTime((r: RouteView) => (r.mode === 'air' ? 1600 : 3400))
       .arcAltitude((r: RouteView) => {
@@ -763,6 +787,7 @@ export function GlobeView() {
         )}
         {activePopup?.kind === 'country' && <CountryPopup code={activePopup.code} name={activePopup.name} />}
         {activePopup?.kind === 'event' && <EventPopup recordId={activePopup.recordId} />}
+        {activePopup?.kind === 'partner' && <PartnerPopup partnerKey={activePopup.partnerKey} />}
       </div>
     </div>
   );

@@ -46,6 +46,7 @@ export function IconRail({
   onOpenRates,
   onOpenCompanies,
   onOpenFertilizer,
+  onOpenRouter,
   onOpenInput,
   onNotify,
 }: {
@@ -55,6 +56,7 @@ export function IconRail({
   onOpenRates: () => void;
   onOpenCompanies: () => void;
   onOpenFertilizer: () => void;
+  onOpenRouter: (tab: 'dispatch' | 'shipments') => void;
   onOpenInput: () => void;
   onNotify: (msg: string, kind?: 'ok' | 'warn' | 'err') => void;
 }) {
@@ -149,6 +151,20 @@ export function IconRail({
           <svg viewBox="0 0 24 24" {...stroke}>
             <path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16z" />
             <path d="M4 21c3-6 7-9 13-11" />
+          </svg>
+        </RailButton>
+
+        <RailButton title={t('navDispatch')} onClick={() => onOpenRouter('dispatch')}>
+          <svg viewBox="0 0 24 24" {...stroke}>
+            <path d="M4 7h13M13 3l4 4-4 4" />
+            <path d="M20 17H7M11 13l-4 4 4 4" />
+          </svg>
+        </RailButton>
+
+        <RailButton title={t('navShipments')} onClick={() => onOpenRouter('shipments')}>
+          <svg viewBox="0 0 24 24" {...stroke}>
+            <rect x="3" y="7" width="18" height="10" rx="1.5" />
+            <path d="M3 11h18M8 7v10M16 7v10" />
           </svg>
         </RailButton>
 

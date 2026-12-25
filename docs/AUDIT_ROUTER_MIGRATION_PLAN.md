@@ -176,10 +176,18 @@ Approval gates are marked ⛔ — stop there until explicit approval.
   exception) in `types.ts` + store views; distinct marker shapes/colors +
   legend in both renderers; click → detail drawer. Needs router decision ⛔
   (add router lib vs hash-state router) and role model decision ⛔.
+  *Partial (2026-12-25, local branch only):* partner-coverage markers
+  (`kind: 'partner'`, diamond/violet, exact gazetteer matches only) and
+  leg-state arc colours (planned gray / at-risk amber / completed green)
+  in both renderers + legend row; partner hover opens `PartnerPopup`.
 - **Pass 3 — Requests & Match & Assign:** new typed entities
   (`ShipmentRequest`, `PartnerInvitation`, `PartnerResponse`, `Quotation`)
   in a service layer above the store shape; reuse QuickInput/extraction for
   intake; manual candidate selection UI; no auto-broadcast by construction.
+  *Partial (2026-12-25, local branch only):* `src/router/` prototype store
+  (`router-v1`, demo-labelled) + `RouterPanel` Requests/Dispatch tabs —
+  qualification, manual selection, invitations only to selected partners,
+  response states kept distinct (assessment ≠ execution). No server, no auth.
 - **Pass 4 — Partner/Customer cards:** adapt `companies`/partner datasets into
   internal profiles with the five separate dimensions (approval, activity,
   availability, volume, performance) + evidence/freshness fields.
@@ -187,6 +195,10 @@ Approval gates are marked ⛔ — stop there until explicit approval.
   legs, messages (internal vs party-visible), documents with versions,
   tasks/milestones, activity timeline. Server persistence required ⛔
   (backend choice: reuse Supabase Opsynta-Main vs new — decision gate).
+  *Partial (2026-12-25, local branch only):* prototype room in
+  `RouterPanel` (legs + status actions, messages with internal/participants
+  visibility, document metadata + versions, tasks) over the local
+  `router-v1` store. No uploads, chat delivery, or external email is claimed.
 - **Pass 6 — Alerts/tasks/fees:** task/notification model from real dates
   only; separate customer/partner fee records; no escrow, no payments.
 - **Pass 7 — Validation:** typecheck, test suites, production build,

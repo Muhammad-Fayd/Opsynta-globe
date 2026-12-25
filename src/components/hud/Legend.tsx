@@ -31,6 +31,10 @@ export function Legend() {
         <i className="swatch sw-alert" />
         <span>{t('alerts')}</span>
       </div>
+      <div className="legend-row">
+        <i className="sw-partner" />
+        <span>{t('partnerCoverage')}</span>
+      </div>
       {demos && <span className="legend-demo-chip">{t('demoData')}</span>}
     </div>
   );
